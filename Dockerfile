@@ -15,4 +15,4 @@ COPY --chown=odoo:odoo ./muk_web_theme /mnt/extra-addons/muk_web_theme
 COPY ./odoo.conf /etc/odoo/odoo.conf
 
 USER odoo
-EXPOSE 8069
+EXPOSE 8007
