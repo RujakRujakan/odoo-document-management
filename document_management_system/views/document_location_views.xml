@@ -1,0 +1,454 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Document Warehouse Views -->
+  <record id="view_document_warehouse_list" model="ir.ui.view">
+    <field name="name">document.warehouse.list</field>
+    <field name="model">document.warehouse</field>
+    <field name="arch" type="xml">
+      <list string="Warehouses">
+        <field name="code"></field>
+        <field name="name"></field>
+        <field name="responsible_user_id"></field>
+        <field name="is_central_warehouse" optional="hide" string="Central" widget="boolean_toggle"></field>
+        <field name="shelf_count"></field>
+        <field name="box_count" optional="hide"></field>
+        <field name="document_count" optional="hide"></field>
+      </list>
+    </field>
+  </record>
+  <record id="view_document_warehouse_form" model="ir.ui.view">
+    <field name="name">document.warehouse.form</field>
+    <field name="model">document.warehouse</field>
+    <field name="arch" type="xml">
+      <form string="Warehouse">
+        <header>
+          <button class="btn-primary" groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" invisible="is_central_warehouse" name="action_set_as_central" string="Set as Central Warehouse" type="object"></button>
+        </header>
+        <sheet>
+          <div class="oe_button_box" name="button_box">
+            <button class="oe_stat_button" icon="fa-file-o" name="action_view_documents" type="object">
+              <field name="document_count" string="Documents" widget="statinfo"></field>
+            </button>
+            <button class="oe_stat_button" icon="fa-list" name="action_view_shelves" type="object">
+              <field name="shelf_count" string="Shelves" widget="statinfo"></field>
+            </button>
+            <button class="oe_stat_button" icon="fa-archive" name="action_view_boxes" type="object">
+              <field name="box_count" string="Boxes" widget="statinfo"></field>
+            </button>
+          </div>
+          <group>
+            <group>
+              <field name="name"></field>
+              <field name="code"></field>
+              <field name="responsible_user_id"></field>
+              <field name="is_central_warehouse" widget="boolean_toggle"></field>
+            </group>
+            <group>
+              <field name="address" placeholder="Enter physical address..."></field>
+            </group>
+          </group>
+          <group string="Description">
+            <field name="description" nolabel="1" placeholder="Enter warehouse description..."></field>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="view_document_warehouse_search" model="ir.ui.view">
+    <field name="name">document.warehouse.search</field>
+    <field name="model">document.warehouse</field>
+    <field name="arch" type="xml">
+      <search string="Warehouses">
+        <field filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]" name="name" string="Warehouse"></field>
+        <field name="responsible_user_id"></field>
+        <group expand="0" string="Group By">
+          <filter context="{'group_by': 'responsible_user_id'}" name="group_responsible" string="Responsible User"></filter>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="action_document_warehouse" model="ir.actions.act_window">
+    <field name="name">Warehouses</field>
+    <field name="res_model">document.warehouse</field>
+    <field name="view_mode">list,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create your first warehouse!</p>
+      <p>Define storage warehouses where your documents are kept. Each warehouse can contain multiple shelves and boxes for organized storage.</p>
+    </field>
+  </record>
+  <!-- Document Shelf Views -->
+  <record id="view_document_shelf_list" model="ir.ui.view">
+    <field name="name">document.shelf.list</field>
+    <field name="model">document.shelf</field>
+    <field name="arch" type="xml">
+      <list string="Shelves">
+        <field name="name"></field>
+        <field name="code"></field>
+        <field name="warehouse_id"></field>
+        <field name="capacity"></field>
+        <field name="box_count"></field>
+        <field name="document_count" optional="hide"></field>
+        <!-- <field name="description"/> -->
+      </list>
+    </field>
+  </record>
+  <record id="view_document_shelf_form" model="ir.ui.view">
+    <field name="name">document.shelf.form</field>
+    <field name="model">document.shelf</field>
+    <field name="arch" type="xml">
+      <form string="Shelf">
+        <header>
+          <button class="btn-secondary" name="action_download_qr_code" string="Download QR Code" type="object"></button>
+        </header>
+        <sheet>
+          <field class="oe_avatar" name="qr_code" widget="image"></field>
+          <group>
+            <group string="Shelf Information">
+              <field name="name"></field>
+              <field name="code"></field>
+              <field help="Select the warehouse where this shelf is located" name="warehouse_id" options="{'no_create': True, 'no_create_edit': True}"></field>
+              <field help="Maximum number of boxes for this shelf" name="capacity"></field>
+            </group>
+            <group string="Current Status">
+              <field name="box_count" readonly="1"></field>
+              <field name="capacity" readonly="1"></field>
+              <field help="Total number of documents across all boxes on this shelf" name="document_count" readonly="1" string="Total Documents"></field>
+              <!-- indikator kapasitas -->
+              <field name="capacity_usage" readonly="1" widget="progressbar"></field>
+            </group>
+          </group>
+          <!-- Description -->
+          <group string="Description">
+            <field name="description" placeholder="Enter details about this shelf..."></field>
+          </group>
+          <!-- Related Boxes -->
+          <notebook>
+            <page string="Boxes on Shelf">
+              <field name="box_ids" nolabel="1" readonly="1">
+                <list>
+                  <field name="name"></field>
+                  <field name="code"></field>
+                  <field name="document_count" string="Documents"></field>
+                  <field name="create_date" string="Created"></field>
+                </list>
+              </field>
+            </page>
+            <page string="Statistics">
+              <group>
+                <group string="Shelf Metrics">
+                  <field name="create_date" readonly="1"></field>
+                  <field name="write_date" readonly="1"></field>
+                </group>
+                <group string="Utilization">
+                  <field name="capacity_usage" readonly="1" widget="progressbar"></field>
+                  <field name="document_count" readonly="1" string="Total Documents Stored"></field>
+                  <field name="avg_docs_per_box" readonly="1"></field>
+                </group>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="view_document_shelf_search" model="ir.ui.view">
+    <field name="name">document.shelf.search</field>
+    <field name="model">document.shelf</field>
+    <field name="arch" type="xml">
+      <search string="Shelves">
+                <field name="code"></field>
+        <field filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]" name="name"></field>
+        <field name="warehouse_id"></field>
+        <group expand="0" string="Group By">
+          <filter context="{'group_by': 'warehouse_id'}" name="group_warehouse" string="Warehouse"></filter>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="action_document_shelf" model="ir.actions.act_window">
+    <field name="name">Shelves</field>
+    <field name="res_model">document.shelf</field>
+    <field name="view_mode">list,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create your first shelf!</p>
+      <p>Shelves help organize storage within warehouses. Each shelf can contain multiple boxes for storage.</p>
+    </field>
+  </record>
+  <!-- Document Box Views -->
+  <record id="view_document_box_list" model="ir.ui.view">
+    <field name="name">document.box.list</field>
+    <field name="model">document.box</field>
+    <field name="arch" type="xml">
+      <list decoration-info="box_status=='archived'" decoration-muted="utilization_percentage&lt;30" decoration-warning="is_full==True" string="Boxes">
+        <field name="name"></field>
+        <field name="code"></field>
+        <field name="warehouse_id"></field>
+        <field name="shelf_id"></field>
+        <field name="box_status"></field>
+        <field name="capacity"></field>
+        <field name="document_count"></field>
+        <field name="available_space"></field>
+        <field name="utilization_percentage" widget="percentage"></field>
+        <field name="primary_document_type" optional="hide"></field>
+        <field name="box_color" optional="hide"></field>
+        <field name="is_full" optional="hide"></field>
+      </list>
+    </field>
+  </record>
+  <record id="view_document_box_form" model="ir.ui.view">
+    <field name="name">document.box.form</field>
+    <field name="model">document.box</field>
+    <field name="arch" type="xml">
+      <form string="Box">
+        <header>
+          <button class="btn-primary" invisible="document_count == 0" name="action_organize_documents" string="Organize Contents" type="object"></button>
+          <button class="btn-secondary" invisible="document_count == 0" name="action_bulk_move_documents" string="Move All Documents" type="object"></button>
+          <button class="btn-secondary" name="action_download_qr_code" string="Download QR Code" type="object"></button>
+          <field name="box_status" statusbar_visible="active,archived" widget="statusbar"></field>
+        </header>
+        <sheet>
+          <div class="oe_button_box" name="button_box">
+            <button class="oe_stat_button" icon="fa-file-o" name="action_view_documents" type="object">
+              <field name="document_count" string="Documents" widget="statinfo"></field>
+            </button>
+          </div>
+          <div class="alert alert-warning" invisible="not is_full" role="alert"><strong>Box Full!</strong> This box has reached its maximum capacity.</div>
+          <field class="oe_avatar" name="qr_code" widget="image"></field>
+          <group>
+            <group string="Basic Information">
+              <field name="name"></field>
+              <field name="code"></field>
+              <field name="shelf_id"></field>
+              <field name="warehouse_id" readonly="1"></field>
+              <field name="barcode"></field>
+            </group>
+            <group string="Capacity &amp; Status">
+              <field name="capacity"></field>
+              <field name="document_count" readonly="1"></field>
+              <field name="available_space" readonly="1"></field>
+              <field name="utilization_percentage" readonly="1" widget="percentage"></field>
+              <field invisible="1" name="is_full"></field>
+            </group>
+          </group>
+          <group>
+            <group string="Organization">
+              <field name="primary_document_type"></field>
+              <field name="organization_method"></field>
+              <field name="last_organized_date" readonly="1"></field>
+            </group>
+            <group string="Physical Properties">
+              <field name="box_color"></field>
+              <field name="box_size"></field>
+              <field name="weight_limit"></field>
+              <field name="current_weight" readonly="1"></field>
+            </group>
+          </group>
+          <group invisible="access_level == 'public'" string="Access Control">
+            <field name="access_level"></field>
+            <field invisible="access_level == 'public'" name="authorized_user_ids" widget="many2many_tags"></field>
+          </group>
+        </sheet>
+        <chatter></chatter>
+      </form>
+    </field>
+  </record>
+  <record id="view_document_box_search" model="ir.ui.view">
+    <field name="name">document.box.search</field>
+    <field name="model">document.box</field>
+    <field name="arch" type="xml">
+      <search string="Boxes">
+        <field name="code"></field>
+        <field filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]" name="name"></field>
+        <field name="shelf_id"></field>
+        <field name="warehouse_id"></field>
+        <field name="box_status"></field>
+        <field name="primary_document_type"></field>
+        <field name="box_color"></field>
+        <field name="access_level"></field>
+        <filter domain="[('box_status', '=', 'active')]" name="filter_active" string="Active Boxes"></filter>
+        <filter domain="[('is_full', '=', True)]" name="full_boxes" string="Full Boxes"></filter>
+        <filter domain="[('available_space', '>', 0)]" name="available_space" string="Available Space"></filter>
+        <filter domain="[('utilization_percentage', '&lt;', 30)]" name="filter_low_util" string="Low Utilization"></filter>
+        <filter domain="[('utilization_percentage', '>', 90)]" name="filter_high_util" string="High Utilization"></filter>
+        <separator></separator>
+        <group expand="0" string="Group By">
+          <filter context="{'group_by': 'warehouse_id'}" name="group_warehouse" string="Warehouse"></filter>
+          <filter context="{'group_by': 'shelf_id'}" name="group_shelf" string="Shelf"></filter>
+          <filter context="{'group_by': 'box_status'}" name="group_by_status" string="Box Status"></filter>
+          <filter context="{'group_by': 'primary_document_type'}" name="group_by_type" string="Primary Type"></filter>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="action_document_box" model="ir.actions.act_window">
+    <field name="name">Boxes</field>
+    <field name="res_model">document.box</field>
+    <field name="view_mode">list,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create your first box!</p>
+      <p>Boxes are the final level of organization within shelves. Each box can hold multiple documents and has a defined capacity.</p>
+    </field>
+  </record>
+  <record id="view_document_box_organization_wizard" model="ir.ui.view">
+    <field name="name">Document Box Organization Wizard</field>
+    <field name="model">document.box.organization.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Document Box Organization">
+        <sheet>
+          <group>
+            <field name="action_type" options="{'horizontal': true}" widget="radio"></field>
+          </group>
+          <group invisible="action_type != 'move_to_box'">
+            <group>
+              <field name="source_warehouse_id"></field>
+              <field domain="[('warehouse_id', '=', source_warehouse_id)]" name="source_box_id"></field>
+            </group>
+            <group>
+              <field domain="[('warehouse_id', '=', source_warehouse_id)]" name="target_shelf_id"></field>
+              <field domain="[('shelf_id', '=', target_shelf_id)]" name="target_box_id"></field>
+              <field name="available_space_target" readonly="action_type == 'move_to_box'"></field>
+            </group>
+          </group>
+          <group invisible="action_type != 'create_box_with_docs'">
+            <group>
+              <field name="source_warehouse_id" required="action_type == 'create_box_with_docs'"></field>
+              <field name="new_box_name" required="action_type == 'create_box_with_docs'"></field>
+              <field name="new_box_capacity"></field>
+            </group>
+            <group>
+              <field domain="[('warehouse_id', '=', source_warehouse_id)]" name="target_shelf_id" required="action_type == 'create_box_with_docs'"></field>
+              <field name="new_box_description"></field>
+            </group>
+          </group>
+          <notebook>
+            <page string="Documents to Organize">
+              <field domain="[('state', 'in', ['available', 'partially_borrowed']), ('box_id', '=', source_box_id)]" invisible="action_type != 'move_to_box'" name="document_ids">
+                <list decoration-info="state == 'available'" decoration-warning="state == 'partially_borrowed'">
+                  <field name="code"></field>
+                  <field name="name"></field>
+                  <field name="document_type"></field>
+                  <field name="customer_id"></field>
+                  <field name="state"></field>
+                  <field name="available_quantity"></field>
+                  <field name="box_id"></field>
+                </list>
+              </field>
+              <field domain="[('state', 'in', ['available', 'partially_borrowed']), ('current_warehouse_id', '=', source_warehouse_id)]" invisible="action_type != 'create_box_with_docs'" name="document_ids">
+                <list decoration-info="state == 'available'" decoration-warning="state == 'partially_borrowed'">
+                  <field name="code"></field>
+                  <field name="name"></field>
+                  <field name="document_type"></field>
+                  <field name="customer_id"></field>
+                  <field name="state"></field>
+                  <field name="available_quantity"></field>
+                  <field name="box_id"></field>
+                </list>
+              </field>
+            </page>
+            <page string="Summary">
+              <group>
+                <field name="selected_document_count"></field>
+                <field invisible="target_box_id == False" name="available_space_target"></field>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+        <footer>
+          <button class="btn-primary" name="action_execute" string="Execute" type="object"></button>
+          <button class="btn-secondary" special="cancel" string="Cancel"></button>
+        </footer>
+      </form>
+    </field>
+  </record>
+  <!-- Smart Organization Wizard View -->
+  <record id="view_document_box_smart_organize_wizard" model="ir.ui.view">
+    <field name="name">Smart Box Organization Wizard</field>
+    <field name="model">document.box.smart.organize.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Smart Organization Suggestions">
+        <sheet>
+          <div class="oe_title">
+            <h1>Smart Organization for Box: <field name="box_id" nolabel="1" readonly="1"></field></h1>
+          </div>
+          <group>
+            <field name="suggestions" nolabel="1" readonly="1" widget="html"></field>
+          </group>
+          <group>
+            <field name="selected_action" widget="radio"></field>
+          </group>
+          <group invisible="selected_action not in ['consolidate', 'split']">
+            <field domain="[('id', '!=', box_id)]" name="target_box_ids" required="selected_action in ['consolidate', 'split']"></field>
+          </group>
+        </sheet>
+        <footer>
+          <button class="btn-primary" name="action_execute_suggestion" string="Execute" type="object"></button>
+          <button class="btn-secondary" special="cancel" string="Cancel"></button>
+        </footer>
+      </form>
+    </field>
+  </record>
+  <!-- Box Position Views -->
+  <record id="view_document_box_position_list" model="ir.ui.view">
+    <field name="name">Document Box Position list</field>
+    <field name="model">document.box.position</field>
+    <field name="arch" type="xml">
+      <list editable="bottom" string="Document Positions">
+        <field name="position_number"></field>
+        <field name="document_id"></field>
+        <field name="box_id"></field>
+        <field name="position_notes"></field>
+      </list>
+    </field>
+  </record>
+  <record id="view_document_box_position_form" model="ir.ui.view">
+    <field name="name">Document Box Position Form</field>
+    <field name="model">document.box.position</field>
+    <field name="arch" type="xml">
+      <form string="Document Position">
+        <sheet>
+          <group>
+            <field name="box_id"></field>
+            <field name="document_id"></field>
+            <field name="position_number"></field>
+            <field name="position_notes"></field>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_document_box_organization_wizard" model="ir.actions.act_window">
+    <field name="name">Document Box Organization</field>
+    <field name="res_model">document.box.organization.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+  </record>
+  <record id="action_document_box_dashboard" model="ir.actions.act_window">
+    <field name="name">Box Management Dashboard</field>
+    <field name="res_model">document.box</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('box_status', '!=', 'archived')]</field>
+    <field name="context">{'search_default_group_by_warehouse': 1}</field>
+  </record>
+  <record id="action_box_optimization_report" model="ir.actions.act_window">
+    <field name="name">Box Optimization Report</field>
+    <field name="res_model">document.box</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">['|', ('utilization_percentage', '&lt;', 30), ('utilization_percentage', '>', 90)]</field>
+    <field name="context">{'search_default_group_by_warehouse': 1}</field>
+  </record>
+  <!-- Server Actions for Box Management -->
+  <record id="action_server_auto_organize_documents" model="ir.actions.server">
+    <field name="name">Auto Organize Documents</field>
+    <field name="model_id" ref="model_document_document"></field>
+    <field name="binding_model_id" ref="model_document_document"></field>
+    <field name="state">code</field>
+    <field name="code">action = { 'type': 'ir.actions.act_window', 'name': 'Auto Organize Selected Documents', 'res_model': 'document.box.organization.wizard', 'view_mode': 'form', 'target': 'new', 'context': { 'default_action_type': 'auto_organize', 'default_document_ids': [(6, 0, records.ids)], } }</field>
+  </record>
+  <record id="action_server_move_to_box" model="ir.actions.server">
+    <field name="name">Move to Box</field>
+    <field name="model_id" ref="model_document_document"></field>
+    <field name="binding_model_id" ref="model_document_document"></field>
+    <field name="state">code</field>
+    <field name="code">action = { 'type': 'ir.actions.act_window', 'name': 'Move Documents to Box', 'res_model': 'document.box.organization.wizard', 'view_mode': 'form', 'target': 'new', 'context': { 'default_action_type': 'move_to_box', 'default_document_ids': [(6, 0, records.ids)], } }</field>
+  </record>
+</odoo>

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Document Destroyed list View -->
+  <record id="view_document_destruction_list" model="ir.ui.view">
+    <field name="name">document.destruction.list</field>
+    <field name="model">document.destruction</field>
+    <field name="arch" type="xml">
+      <list decoration-info="state=='draft'" decoration-muted="state=='cancelled'" decoration-success="state=='done'" decoration-warning="state=='confirmed'" string="Document Destroyed">
+        <field name="name"></field>
+        <field name="destruction_type"></field>
+        <field name="reason"></field>
+        <field name="customer_id"></field>
+        <field name="responsible_user_id"></field>
+        <field name="destruction_date"></field>
+        <field name="total_documents" optional="hide"></field>
+        <field name="total_quantity" optional="hide"></field>
+        <field name="available_quantity" optional="hide"></field>
+        <field name="quantity_destroyed"></field>
+        <field decoration-info="state=='draft'" decoration-muted="state=='cancelled'" decoration-success="state=='done'" decoration-warning="state=='confirmed'" name="state" widget="badge"></field>
+        <field groups="base.group_multi_company" name="company_id"></field>
+      </list>
+    </field>
+  </record>
+  <!-- Document Destroyed Form View -->
+  <record id="view_document_destruction_form" model="ir.ui.view">
+    <field name="name">document.destruction.form</field>
+    <field name="model">document.destruction</field>
+    <field name="arch" type="xml">
+      <form string="Document Destroyed">
+        <header>
+          <button class="btn-primary" invisible="state != 'draft'" name="action_confirm" string="Confirm" type="object"></button>
+          <button class="btn-primary" invisible="state != 'confirmed'" name="action_complete" string="Complete Destruction" type="object"></button>
+          <button invisible="state in ('done', 'cancelled')" name="action_cancel" string="Cancel" type="object"></button>
+          <button invisible="state != 'cancelled'" name="action_reset_to_draft" string="Reset to Draft" type="object"></button>
+          <field name="state" statusbar_visible="draft,confirmed,done" widget="statusbar"></field>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1>
+              <field name="name" readonly="1"></field>
+            </h1>
+          </div>
+          <group>
+            <group>
+              <field name="destruction_type" readonly="state == 'done'"></field>
+              <field name="reason" readonly="state == 'done'"></field>
+              <field name="customer_id" readonly="state == 'done'"></field>
+            </group>
+            <group>
+              <field name="destruction_date" readonly="state == 'done'"></field>
+              <field name="responsible_user_id" readonly="state == 'done'"></field>
+              <field groups="base.group_multi_company" name="company_id" readonly="state == 'done'"></field>
+            </group>
+          </group>
+          <group>
+            <field name="description" placeholder="Additional notes about the destruction process..." readonly="state == 'done'"></field>
+          </group>
+          <notebook>
+            <page name="documents" string="Documents">
+              <field name="line_ids" readonly="state == 'done'">
+                <list editable="bottom" string="Documents">
+                  <field name="sequence" widget="handle"></field>
+                  <field name="document_id" required="1"></field>
+                  <field name="document_type"></field>
+                  <field name="warehouse_id"></field>
+                  <field name="total_quantity"></field>
+                  <field name="available_quantity"></field>
+                  <field name="quantity_destroyed"></field>
+                </list>
+                <form string="Document Destroyed Line">
+                  <group>
+                    <group>
+                      <field name="document_id" required="1"></field>
+                      <field name="document_type"></field>
+                      <field name="warehouse_id"></field>
+                    </group>
+                    <group>
+                      <field name="total_quantity"></field>
+                      <field name="available_quantity"></field>
+                      <field name="quantity_destroyed"></field>
+                    </group>
+                  </group>
+                </form>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <!-- Document Destroyed Search View -->
+  <!-- <record id="view_document_destruction_search" model="ir.ui.view">
+        <field name="name">document.destruction.search</field>
+        <field name="model">document.destruction</field>
+        <field name="arch" type="xml">
+            <search string="Document Destroyeds">
+                <field name="name" string="Reference"/>
+                <field name="responsible_user_id"/>
+                <field name="customer_id"/>
+                <field name="line_ids" string="Document" 
+                       filter_domain="['|', ('line_ids.document_id.name', 'ilike', self), ('line_ids.document_id.code', 'ilike', self)]"/>
+                
+                <separator/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Completed" name="done" domain="[('state', '=', 'done')]"/>
+                <filter string="Cancelled" name="cancelled" domain="[('state', '=', 'cancelled')]"/>
+                
+                <separator/>
+                <filter string="This Month" name="this_month" 
+                        domain="[('destruction_date', '&gt;=', datetime.datetime.now().strftime('%Y-%m-01'))]"/>
+                <filter string="This Year" name="this_year" 
+                        domain="[('destruction_date', '&gt;=', datetime.datetime.now().strftime('%Y-01-01'))]"/>
+                
+                <separator/>
+                <filter string="My Destructions" name="my_destructions" 
+                        domain="[('responsible_user_id', '=', uid)]"/>
+                
+                <group expand="0" string="Group By">
+                    <filter string="state" name="group_state" domain="[]" context="{'group_by': 'state'}"/>
+                    <filter string="Destruction Method" name="group_type" domain="[]" context="{'group_by': 'destruction_type'}"/>
+                    <filter string="Reason" name="group_reason" domain="[]" context="{'group_by': 'reason'}"/>
+                    <filter string="Responsible Person" name="group_responsible" domain="[]" context="{'group_by': 'responsible_user_id'}"/>
+                    <filter string="Destruction Date" name="group_date" domain="[]" context="{'group_by': 'destruction_date'}"/>
+                    <filter string="Company" name="group_company" domain="[]" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record> -->
+  <!-- Document Destroyed Kanban View -->
+  <record id="view_document_destruction_kanban" model="ir.ui.view">
+    <field name="name">document.destruction.kanban</field>
+    <field name="model">document.destruction</field>
+    <field name="arch" type="xml">
+      <kanban class="o_kanban_small_column">
+        <!-- Field yang diperlukan untuk render -->
+        <field name="name"></field>
+        <field name="state"></field>
+        <field name="destruction_date"></field>
+        <field name="destruction_type"></field>
+        <field name="customer_id"></field>
+        <field name="total_documents"></field>
+        <field name="total_quantity"></field>
+        <field name="responsible_user_id"></field>
+        <templates>
+          <t t-name="kanban-box">
+            <div t-attf-class="oe_kanban_card oe_kanban_global_click o_kanban_{state}">
+              <div class="o_kanban_primary">
+                <strong>
+                  <field name="name"></field>
+                </strong>
+                <div class="text-muted">
+                  <small>
+                    <field name="destruction_date"></field>
+                  </small>
+                </div>
+                <div class="mt4">
+                  <span class="badge badge-secondary" style="margin-right:4px;">
+                    <field name="destruction_type" style="color:white;"></field>
+                  </span>
+                  <span>
+                    <field name="state" options="{'classes': {'draft': 'secondary', 'confirmed': 'warning', 'done': 'success', 'cancelled': 'danger'}}" widget="label_selection"></field>
+                  </span>
+                </div>
+                <div class="mt8">
+                  <i class="fa fa-building-o"></i>
+                  <field name="customer_id"></field>
+                </div>
+                <div class="mt4">📄 <t t-esc="record.total_documents.raw_value"></t> types | 📦 <t t-esc="record.total_quantity.raw_value"></t> qty</div>
+              </div>
+              <div class="o_kanban_footer mt8">
+                <small>👤 <field name="responsible_user_id"></field></small>
+              </div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <!-- Actions -->
+  <record id="action_document_destruction" model="ir.actions.act_window">
+    <field name="name">Document Destroyed</field>
+    <field name="res_model">document.destruction</field>
+    <field name="view_mode">list,form,kanban</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create your first Document Destroyed record</p>
+      <p>Document Destroyed records help you track and manage the destruction of documents for various reasons such as retention policy compliance, damage, or obsolescence.</p>
+    </field>
+  </record>
+</odoo>

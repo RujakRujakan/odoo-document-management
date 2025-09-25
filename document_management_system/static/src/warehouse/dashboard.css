@@ -1,0 +1,369 @@
+/* Warehouse Dashboard Manager Styles */
+
+.o_warehouse_dashboard {
+  padding: 20px;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.o_warehouse_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.o_warehouse_header h2 {
+  margin: 0;
+  font-size: 2.2em;
+  font-weight: 600;
+}
+
+.o_warehouse_header p {
+  margin: 5px 0 0 0;
+  font-size: 1.1em;
+  opacity: 0.9;
+}
+
+.o_warehouse_selector {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.o_warehouse_selector:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Warehouse Info Card */
+.o_warehouse_info_card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  color: white;
+  margin-bottom: 25px;
+}
+
+.o_warehouse_info_card .card-header {
+  background: rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.o_warehouse_info_card .card-body {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Warehouse KPI Cards */
+.o_warehouse_kpi_card {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.o_warehouse_kpi_card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #4caf50, #45a049);
+  transition: height 0.3s ease;
+}
+
+.o_warehouse_kpi_card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+}
+
+.o_warehouse_kpi_card:hover::before {
+  height: 6px;
+}
+
+.o_warehouse_kpi_card .o_kpi_icon {
+  font-size: 3.5em;
+  color: #667eea;
+  opacity: 0.8;
+}
+
+.o_warehouse_kpi_card.documents::before {
+  background: linear-gradient(90deg, #2196f3, #1976d2);
+}
+
+.o_warehouse_kpi_card.borrowed::before {
+  background: linear-gradient(90deg, #ff9800, #f57c00);
+}
+
+.o_warehouse_kpi_card.transfers::before {
+  background: linear-gradient(90deg, #4caf50, #45a049);
+}
+
+.o_warehouse_kpi_card.utilization::before {
+  background: linear-gradient(90deg, #9c27b0, #7b1fa2);
+}
+
+/* Warehouse Charts */
+.o_warehouse_chart_container {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s ease;
+}
+
+.o_warehouse_chart_container:hover {
+  transform: translateY(-2px);
+}
+
+.o_warehouse_chart_container .card-header {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 15px 15px 0 0;
+}
+
+.o_warehouse_chart_container h5 {
+  color: #495057;
+  font-weight: 600;
+}
+
+/* Activity Cards */
+.o_warehouse_activity_card {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.o_warehouse_activity_card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.o_warehouse_activity_card .card-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 15px 15px 0 0;
+  border-bottom: none;
+}
+
+.o_warehouse_activity_card .card-header h5 {
+  color: white;
+  font-weight: 600;
+}
+
+.o_warehouse_activity_card .card-header i {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Activity Items */
+.o_activity_item_warehouse {
+  padding: 15px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.o_activity_item_warehouse:hover {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  padding-left: 25px;
+}
+
+.o_activity_item_warehouse:last-child {
+  border-bottom: none;
+}
+
+.o_activity_item_warehouse.overdue {
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe6e6 100%);
+  border-left: 4px solid #dc3545;
+}
+
+.o_activity_item_warehouse.incoming {
+  border-left: 4px solid #28a745;
+}
+
+.o_activity_item_warehouse.outgoing {
+  border-left: 4px solid #17a2b8;
+}
+
+/* Quick Action Buttons */
+.o_warehouse_action_btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  color: white;
+  padding: 20px 30px;
+  font-size: 1.1em;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.o_warehouse_action_btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transition: left 0.5s;
+}
+
+.o_warehouse_action_btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+
+.o_warehouse_action_btn:hover::before {
+  left: 100%;
+}
+
+.o_warehouse_action_btn.btn-success {
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+}
+
+.o_warehouse_action_btn.btn-info {
+  background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+  box-shadow: 0 6px 20px rgba(23, 162, 184, 0.3);
+}
+
+.o_warehouse_action_btn.btn-warning {
+  background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+  box-shadow: 0 6px 20px rgba(255, 193, 7, 0.3);
+  color: #212529;
+}
+
+/* Warehouse Selection Dropdown */
+.o_warehouse_dropdown {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.o_warehouse_dropdown .dropdown-item {
+  padding: 12px 20px;
+  transition: all 0.2s ease;
+}
+
+.o_warehouse_dropdown .dropdown-item:hover {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.o_warehouse_dropdown .dropdown-item i {
+  width: 20px;
+  text-align: center;
+}
+
+/* Status Badges */
+.badge-warehouse-active {
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: white;
+}
+
+.badge-warehouse-inactive {
+  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+  color: white;
+}
+
+.badge-transfer-incoming {
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: white;
+}
+
+.badge-transfer-outgoing {
+  background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+  color: white;
+}
+
+/* Loading State */
+.o_warehouse_loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400px;
+  background: white;
+  border-radius: 15px;
+  margin: 20px 0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.o_warehouse_loading i {
+  color: #667eea;
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .o_warehouse_dashboard {
+    padding: 15px;
+  }
+
+  .o_warehouse_header {
+    flex-direction: column;
+    text-align: center;
+    gap: 15px;
+    padding: 20px;
+  }
+
+  .o_warehouse_header h2 {
+    font-size: 1.8em;
+  }
+
+  .o_warehouse_kpi_card {
+    margin-bottom: 15px;
+  }
+
+  .o_warehouse_action_btn {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .o_warehouse_chart_container {
+    margin-bottom: 20px;
+  }
+}
+
+@media (max-width: 576px) {
+  .o_warehouse_header h2 {
+    font-size: 1.6em;
+  }
+
+  .o_warehouse_kpi_card .o_kpi_icon {
+    font-size: 2.5em;
+  }
+
+  .o_warehouse_action_btn {
+    padding: 15px 20px;
+    font-size: 1em;
+  }
+}

@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Document Views with Lost and Damaged Fields -->
+  <record id="view_document_document_list" model="ir.ui.view">
+    <field name="name">document.document.list</field>
+    <field name="model">document.document</field>
+    <field name="arch" type="xml">
+      <list decoration-bf="is_overdue==True" decoration-danger="state =='fully_borrowed' or is_overdue==True" decoration-info="state =='available'" decoration-muted="state =='returned'" decoration-warning="state =='partially_borrowed'" string="Documents">
+        <field name="code"></field>
+        <field name="name"></field>
+        <field name="document_type" optional="hide"></field>
+        <field name="current_warehouse_id"></field>
+        <field name="shelf_id" optional="hide"></field>
+        <field name="box_id"></field>
+        <field name="quantity" optional="hide"></field>
+        <field name="available_quantity"></field>
+        <field name="destroyed_quantity"></field>
+        <field name="borrowed_quantity" optional="hide"></field>
+        <field name="state" widget="badge"></field>
+        <field name="customer_id"></field>
+        <field name="created_date" optional="hide"></field>
+        <field name="is_overdue" optional="hide"></field>
+      </list>
+    </field>
+  </record>
+  <record id="view_document_document_form" model="ir.ui.view">
+    <field name="name">document.document.form</field>
+    <field name="model">document.document</field>
+    <field name="arch" type="xml">
+      <form string="Document">
+        <header>
+          <button class="btn-primary" groups="document_management_system.group_company_manager" invisible="state != 'draft'" name="action_make_available" string="Make Available" type="object"></button>
+          <button class="btn-secondary" groups="document_management_system.group_company_manager" invisible="state != 'available'" name="action_return_document" string="Return" type="object"></button>
+          <button class="btn-secondary" groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" invisible="state != 'available'" name="action_download_qr_code" string="Download QR Code" type="object"></button>
+          <field groups="document_management_system.group_company_manager" name="state" statusbar_visible="draft,available,returned" widget="statusbar"></field>
+        </header>
+        <sheet>
+          <div class="oe_button_box" name="button_box">
+            <button class="oe_stat_button" icon="fa-truck" name="action_view_transfers" type="object">
+              <field name="transfer_line_ids" string="Transfers" widget="statinfo"></field>
+            </button>
+            <button class="oe_stat_button" icon="fa-user" name="action_view_borrowings" type="object">
+              <field name="borrowing_line_ids" string="Borrows" widget="statinfo"></field>
+            </button>
+          </div>
+          <div class="alert alert-danger" invisible="not is_overdue" role="alert"><strong>Overdue!</strong> This document has overdue copies that need to be returned.</div>
+          <div class="alert alert-warning" invisible="state != 'fully_borrowed'" role="alert"><strong>Fully Borrowed!</strong> All copies of this document are currently borrowed.</div>
+          <div class="alert alert-info" invisible="state != 'partially_borrowed'" role="alert"><strong>Partially Borrowed!</strong> Some copies of this document are currently borrowed.</div>
+          <div class="alert alert-info" invisible="not is_transfer" role="alert"><strong>In Transfer!</strong> This document is currently being transferred. <field invisible="1" name="transfer_line_ids"></field></div>
+          <field class="oe_avatar" name="qr_code" widget="image"></field>
+          <group>
+            <group>
+              <field name="code"></field>
+              <field name="name"></field>
+              <field name="document_type"></field>
+              <field groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" name="customer_id"></field>
+              <field groups="document_management_system.group_customer" name="customer_id" options="{'no_open': True}" readonly="1"></field>
+              <field name="description" placeholder="Enter document description..."></field>
+            </group>
+            <group>
+              <field name="created_date"></field>
+              <field name="quantity"></field>
+              <field invisible="state == 'draft'" name="available_quantity" options="{'no_open': True}" readonly="1"></field>
+              <field invisible="state == 'draft'" name="destroyed_quantity" options="{'no_open': True}" readonly="1"></field>
+              <field invisible="state == 'draft'" name="borrowed_quantity" options="{'no_open': True}" readonly="1"></field>
+              <field invisible="1" name="is_overdue"></field>
+            </group>
+          </group>
+          <group groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" string="Storage Location">
+            <group>
+              <field name="current_warehouse_id"></field>
+              <field domain="[('warehouse_id', '=', current_warehouse_id)]" name="shelf_id"></field>
+              <field domain="[('shelf_id', '=', shelf_id)]" name="box_id"></field>
+            </group>
+          </group>
+          <group groups="document_management_system.group_customer" string="Storage Location">
+            <group>
+              <field name="current_warehouse_id" options="{'no_open': True}" readonly="1"></field>
+              <field domain="[('warehouse_id', '=', current_warehouse_id)]" name="shelf_id" options="{'no_open': True}" readonly="1"></field>
+              <field domain="[('shelf_id', '=', shelf_id)]" name="box_id" options="{'no_open': True}" readonly="1"></field>
+            </group>
+          </group>
+        </sheet>
+        <chatter></chatter>
+      </form>
+    </field>
+  </record>
+  <record id="view_document_document_kanban" model="ir.ui.view">
+    <field name="name">document.document.kanban</field>
+    <field name="model">document.document</field>
+    <field name="arch" type="xml">
+      <kanban>
+        <field name="id"></field>
+        <field name="code"></field>
+        <field name="name"></field>
+        <field name="document_type"></field>
+        <field name="current_warehouse_id"></field>
+        <field name="shelf_id"></field>
+        <field name="box_id"></field>
+        <field name="quantity"></field>
+        <field name="available_quantity"></field>
+        <field name="borrowed_quantity"></field>
+        <field name="state"></field>
+        <field name="customer_id"></field>
+        <field name="created_date"></field>
+        <field name="is_overdue"></field>
+        <field name="qr_code"></field>
+        <field name="description"></field>
+        <field name="is_transfer"></field>
+        <templates>
+          <t t-name="card">
+            <div style="flex: 0 0 100% !important; max-width: 100% !important; width: 100% !important; margin-bottom: 8px;" t-attf-class="oe_kanban_card oe_kanban_global_click">
+              <div class="d-flex p-3" style="min-height: 120px;">
+                <div class="flex-shrink-0 me-3 d-flex align-items-start">
+                  <div class="o_kanban_image" style="width: 80px; height: 80px; border: 1px solid #dee2e6; border-radius: 4px; display: flex; align-items: center; justify-content: center; background: #f8f9fa;">
+                    <img alt="QR Code" style="max-width: 70px; max-height: 70px; object-fit: contain;" t-att-src="'/web/image/document.document/' + record.id.raw_value + '/qr_code'"></img>
+                  </div>
+                </div>
+                <div class="flex-fill">
+                  <!-- Header Row -->
+                  <div class="d-flex align-items-start justify-content-between mb-2">
+                    <div class="flex-fill">
+                      <div class="o_kanban_record_title fw-bold mb-1" style="font-size: 1.1em; line-height: 1.3;"><field name="code"></field> – <field name="name"></field></div>
+                      <!-- Document Type - Always show -->
+                      <div class="text-muted small mb-1">
+                        <!-- <i class="fa fa-folder-o me-1" title="Type"></i> -->
+                        <span>
+                          <field name="document_type"></field>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="flex-shrink-0 ms-3">
+                      <div class="d-flex flex-column align-items-end">
+                        <span class="badge badge-danger mb-1" t-if="record.is_overdue.raw_value">Overdue</span>
+                        <span class="badge badge-info mb-1" t-if="record.is_transfer.raw_value">In Transfer</span>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Content Grid -->
+                  <div class="row g-2 mb-3">
+                    <!-- Location Info -->
+                    <div class="col-6">
+                      <div class="small">
+                        <!-- Warehouse - Always show -->
+                        <div class="mb-1">
+                          <i class="fa fa-building-o me-1 text-muted" title="Warehouse"></i>
+                          <span class="text-muted">
+                            <t t-esc="record.current_warehouse_id.value || '𝘶𝘯𝘬𝘯𝘰𝘸𝘯'"></t>
+                          </span>
+                        </div>
+                        <!-- Shelf - Only if exists -->
+                        <div class="mb-1">
+                          <i class="fa fa-archive me-1 text-muted" title="Shelf"></i>
+                          <span class="text-muted">
+                            <t t-esc="record.shelf_id.value || '𝘶𝘯𝘬𝘯𝘰𝘸𝘯'"></t>
+                          </span>
+                        </div>
+                        <!-- Box - Only if exists -->
+                        <div class="mb-1">
+                          <i class="fa fa-cube me-1 text-muted" title="Box"></i>
+                          <span class="text-muted">
+                            <t t-esc="record.box_id.value || '𝘶𝘯𝘬𝘯𝘰𝘸𝘯'"></t>
+                          </span>
+                        </div>
+                        <!-- Placeholder for consistent height -->
+                        <div class="mb-1" style="height: 1.2em;" t-if="!record.shelf_id.raw_value and !record.box_id.raw_value"></div>
+                      </div>
+                    </div>
+                    <!-- Customer Info -->
+                    <div class="col-6">
+                      <div class="small">
+                        <!-- Customer - Always show with placeholder -->
+                        <div class="mb-1">
+                          <i class="fa fa-user me-1 text-muted" title="Customer"></i>
+                          <span class="text-muted">
+                            <field name="customer_id"></field>
+                          </span>
+                        </div>
+                        <!-- Created Date -->
+                        <div class="mb-1">
+                          <i class="fa fa-calendar me-1 text-muted" title="Created Date"></i>
+                          <span class="text-muted">
+                            <field name="created_date"></field>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Quantity Progress Section -->
+                  <div class="mt-auto">
+                    <div class="d-flex align-items-center mb-2">
+                      <div class="flex-fill me-3">
+                        <div class="progress" style="height: 10px; background-color: #e9ecef;">
+                          <div class="progress-bar bg-success" t-attf-style="width: #{record.available_quantity.raw_value / record.quantity.raw_value * 100}%" t-attf-title="Available: #{record.available_quantity.raw_value}/#{record.quantity.raw_value}"></div>
+                          <div class="progress-bar bg-warning" t-attf-style="width: #{record.borrowed_quantity.raw_value / record.quantity.raw_value * 100}%" t-attf-title="Borrowed: #{record.borrowed_quantity.raw_value}/#{record.quantity.raw_value}"></div>
+                        </div>
+                      </div>
+                      <div class="flex-shrink-0">
+                        <span class="badge bg-light text-dark border"><field name="available_quantity"></field> / <field name="quantity"></field></span>
+                      </div>
+                    </div>
+                    <!-- Quantity Details -->
+                    <div class="d-flex justify-content-between small text-muted">
+                      <span><i class="fa fa-check-circle text-success me-1"></i> Available: <field name="available_quantity"></field></span>
+                      <span t-if="record.borrowed_quantity.raw_value > 0"><i class="fa fa-clock-o text-warning me-1"></i> Borrowed: <field name="borrowed_quantity"></field></span>
+                      <span class="text-muted" t-if="record.borrowed_quantity.raw_value == 0"><i class="fa fa-clock-o me-1"></i> No items borrowed</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_document_document_search" model="ir.ui.view">
+    <field name="name">document.document.search</field>
+    <field name="model">document.document</field>
+    <field name="arch" type="xml">
+      <search string="Documents">
+        <field name="code"></field>
+        <field name="name"></field>
+        <field name="customer_id"></field>
+        <field name="current_warehouse_id"></field>
+        <field name="shelf_id"></field>
+        <field name="box_id"></field>
+        <field name="document_type"></field>
+        <filter domain="[('available_quantity','>',0)]" name="available" string="Available"></filter>
+        <filter domain="[('state','=','partially_borrowed')]" name="partially_borrowed" string="Partially Borrowed"></filter>
+        <filter domain="[('state','=','fully_borrowed')]" name="fully_borrowed" string="Fully Borrowed"></filter>
+        <filter domain="[('is_overdue','=',True)]" name="overdue" string="Overdue"></filter>
+        <filter domain="[('state','=','returned')]" name="returned" string="Returned"></filter>
+        <filter domain="[('transfer_line_ids.transfer_id.state','=','in_progress')]" name="in_transfer" string="In Transfer"></filter>
+        <separator></separator>
+        <filter domain="[('available_quantity','>',0)]" name="with_available" string="With Available Copies"></filter>
+        <group expand="0" string="Group By">
+          <filter context="{'group_by':'state'}" name="group_status" string="Status"></filter>
+          <filter context="{'group_by':'document_type'}" name="group_type" string="Type"></filter>
+          <filter context="{'group_by':'current_warehouse_id'}" name="group_warehouse" string="Warehouse"></filter>
+          <filter context="{'group_by':'shelf_id'}" name="group_shelf" string="Shelf"></filter>
+          <filter context="{'group_by':'box_id'}" name="group_box" string="Box"></filter>
+          <filter context="{'group_by':'customer_id'}" name="group_customer_id" string="Customer"></filter>
+          <filter context="{'group_by':'created_date'}" name="group_created_date" string="Created Date"></filter>
+        </group>
+      </search>
+    </field>
+  </record>
+  <!-- Actions -->
+  <record id="action_document_document_company_manager" model="ir.actions.act_window">
+    <field name="name">Documents</field>
+    <field name="res_model">document.document</field>
+    <field name="view_mode">list,kanban,form</field>
+    <field eval="[(4, ref('document_management_system.group_company_manager'))]" name="groups_id"></field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create your first document!</p>
+      <p>Track and manage your organization's documents including contracts, reports, manuals, and more. Documents are organized by warehouse, shelf, and box for easy retrieval.</p>
+    </field>
+  </record>
+  <record id="action_document_document_customer" model="ir.actions.act_window">
+    <field name="name">Documents</field>
+    <field name="res_model">document.document</field>
+    <field name="view_mode">kanban,list,form</field>
+    <field eval="[(4, ref('document_management_system.group_customer'))]" name="groups_id"></field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Create your first document!</p>
+      <p>Track and manage your organization's documents including contracts, reports, manuals, and more. Documents are organized by warehouse, shelf, and box for easy retrieval.</p>
+    </field>
+  </record>
+  <record id="action_document_document_form_only" model="ir.actions.act_window">
+    <field name="name">New Document</field>
+    <field name="res_model">document.document</field>
+    <field name="view_mode">form</field>
+    <field name="target">current</field>
+    <field name="context">{}</field>
+  </record>
+</odoo>

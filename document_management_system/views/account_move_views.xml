@@ -1,0 +1,171 @@
+<odoo>
+  <!-- list View -->
+  <record id="view_account_move_extension_list" model="ir.ui.view">
+    <field name="name">account.move.extension.list</field>
+    <field name="model">account.move.extension</field>
+    <field name="arch" type="xml">
+      <list string="Custom Invoices">
+        <field name="name" string="Number"></field>
+        <field name="partner_id" string="Customer"></field>
+        <field name="invoice_date" options="{'format': 'dd/MM/yyyy'}" string="Invoice Date" widget="date"></field>
+        <field name="invoice_date_due" options="{'format': 'dd/MM/yyyy'}" widget="date"></field>
+        <field name="invoice_origin"></field>
+        <field digits="[16, 0]" name="amount_total" options="{'display_currency': 'currency_id'}" string="Total" sum="Total" widget="float"></field>
+        <field digits="[16, 0]" name="amount_residual" string="Not Paids" sum="Total" widget="float"></field>
+        <field decoration-danger="payment_state == 'not_paid'" decoration-info="payment_state == 'in_payment'" decoration-success="payment_state == 'paid'" decoration-warning="payment_state == 'partial'" name="payment_state" string="Status" widget="badge"></field>
+      </list>
+    </field>
+  </record>
+  <!-- Form View -->
+  <record id="view_account_move_extension_form" model="ir.ui.view">
+    <field name="name">account.move.extension.form</field>
+    <field name="model">account.move.extension</field>
+    <field name="arch" type="xml">
+      <form string="Custom Invoice">
+        <sheet>
+          <widget invisible="payment_state != 'paid' or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')" name="web_ribbon" title="Paid"></widget>
+          <widget invisible="payment_state != 'in_payment' or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')" name="web_ribbon" title="In Payment"></widget>
+          <widget invisible="payment_state != 'partial' or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')" name="web_ribbon" title="Partial"></widget>
+          <widget bg_color="text-bg-danger" invisible="payment_state != 'reversed'" name="web_ribbon" title="Reversed"></widget>
+          <widget bg_color="text-bg-danger" invisible="payment_state != 'blocked' or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')" name="web_ribbon" title="Blocked"></widget>
+          <widget bg_color="text-bg-info" invisible="payment_state != 'invoicing_legacy'" name="web_ribbon" text="Invoicing App Legacy" tooltip="This entry has been generated through the Invoicing app, before installing Accounting. It has been disabled by the 'Invoicing Switch Threshold Date' setting so that it does not impact your accounting."></widget>
+          <div class="oe_title">
+            <h1>
+              <field name="name" placeholder="Draft Invoice" readonly="1"></field>
+            </h1>
+          </div>
+          <group>
+            <group string="Invoice Information">
+              <field context="{'res_partner_search_mode': 'customer', 'show_address': 1, 'show_vat': True}" name="partner_id" options="{'always_reload': True}" widget="res_partner_many2one"></field>
+              <field name="invoice_origin" placeholder="e.g. SO001, PO002"></field>
+              <field name="invoice_date" options="{'datepicker': {'format': 'dd/mm/yyyy'}}" widget="date"></field>
+              <field name="invoice_date_due" options="{'datepicker': {'format': 'dd/mm/yyyy'}}" widget="date"></field>
+            </group>
+            <group string="Financial Details">
+              <field invisible="1" name="currency_id"></field>
+              <field name="amount_total" options="{'currency_field': 'currency_id', 'field_digits': True}" readonly="1" widget="float"></field>
+            </group>
+          </group>
+          <notebook>
+            <page name="other_info" string="Other Information">
+              <group>
+                <group string="Additional Details">
+                  <field name="invoice_user_id"></field>
+                  <field name="partner_id" string="Customer"></field>
+                  <field name="payment_state" string="Status"></field>
+                </group>
+                <group string="Accounting">
+                  <field name="amount_total" string="Total"></field>
+                  <field name="amount_residual" string="Not Paid"></field>
+                  <field name="currency_id" string="Currency"></field>
+                </group>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <!-- Kanban View -->
+  <record id="view_account_move_extension_kanban" model="ir.ui.view">
+    <field name="name">account.move.extension.kanban</field>
+    <field name="model">account.move.extension</field>
+    <field name="arch" type="xml">
+      <kanban class="o_kanban_mobile" quick_create="false">
+        <field name="name"></field>
+        <field name="partner_id"></field>
+        <field name="invoice_date"></field>
+        <field name="invoice_date_due"></field>
+        <field name="invoice_origin"></field>
+        <field name="amount_total"></field>
+        <field name="amount_residual"></field>
+        <field name="payment_state"></field>
+        <field name="currency_id"></field>
+        <field name="invoice_user_id"></field>
+        <field name="move_type"></field>
+        <templates>
+          <t t-name="kanban-box">
+            <div class="oe_kanban_card oe_kanban_global_click">
+              <div class="o_kanban_card_header">
+                <div>
+                  <strong>
+                    <h2>
+                      <field name="name"></field>
+                    </h2>
+                  </strong>
+                </div>
+              </div>
+              <div class="o_kanban_card_content">
+                <div class="row mt-1 mb-1">
+                  <div class="col-6">
+                    <span>
+                      <field name="partner_id"></field>
+                    </span>
+                  </div>
+                  <div class="col-6">
+                    <div>
+                      <field decoration-danger="payment_state in ('not_paid', 'blocked')" decoration-info="payment_state == 'in_payment'" decoration-muted="payment_state == 'reversed'" decoration-success="payment_state == 'paid'" decoration-warning="payment_state == 'partial'" name="payment_state" widget="badge"></field>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-6">
+                    <strong>Invoice Date:</strong>
+                    <br></br>
+                    <field name="invoice_date" options="{'format': 'dd/MM/yyyy'}" widget="date"></field>
+                  </div>
+                  <div class="col-6">
+                    <strong>Due Date:</strong>
+                    <br></br>
+                    <field name="invoice_date_due" options="{'format': 'dd/MM/yyyy'}" widget="date"></field>
+                  </div>
+                </div>
+                <div class="row mt-2" t-if="record.invoice_origin.raw_value">
+                  <div class="col-12">
+                    <strong>Origin:</strong>
+                    <field name="invoice_origin"></field>
+                  </div>
+                </div>
+                <div class="row mt-2">
+                  <div class="col-6">
+                    <strong>Total Amount:</strong>
+                    <br></br>
+                    <field name="amount_total" options="{'currency_field': 'currency_id'}" widget="monetary"></field>
+                  </div>
+                  <div class="col-6" t-if="record.amount_residual.raw_value > 0">
+                    <strong>Not Paid:</strong>
+                    <br></br>
+                    <field name="amount_residual" options="{'currency_field': 'currency_id'}" widget="monetary"></field>
+                  </div>
+                </div>
+                <div class="row mt-2" t-if="record.invoice_user_id.raw_value">
+                  <div class="col-12">
+                    <strong>Salesperson:</strong>
+                    <field name="invoice_user_id"></field>
+                  </div>
+                </div>
+              </div>
+              <div class="o_kanban_card_footer">
+                <div class="o_kanban_card_footer_left">
+                  <span class="o_priority_star fa fa-star-o" t-if="record.payment_state.raw_value == 'not_paid'" title="High Priority"></span>
+                </div>
+                <div class="o_kanban_card_footer_right">
+                  <img class="oe_kanban_avatar o_image_24_cover" t-att-alt="record.invoice_user_id.value" t-att-src="kanban_image('res.users', 'avatar_128', record.invoice_user_id.raw_value)" t-att-title="record.invoice_user_id.value" t-if="record.invoice_user_id.raw_value"></img>
+                </div>
+              </div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <!-- Action -->
+  <record id="action_account_move_extension" model="ir.actions.act_window">
+    <field name="name">Invoice</field>
+    <field name="res_model">account.move.extension</field>
+    <field name="view_mode">kanban,list,form</field>
+    <field name="help" type="html">
+      <p class="oe_view_nocontent_create">Klik di sini untuk membuat Extension baru terkait Invoice.</p>
+    </field>
+  </record>
+</odoo>

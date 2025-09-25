@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+    <!-- Menu Structure -->
+    <menuitem groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager,document_management_system.group_customer" id="menu_document_management_root" name="Documents" sequence="10"></menuitem>
+    <menuitem action="action_document_dashboard_manager" groups="document_management_system.group_company_manager" id="menu_document_dashboard_manager" name="Dashboard" parent="menu_document_management_root" sequence="10"></menuitem>
+    <menuitem action="action_document_warehouse_dashboard_manager" groups="document_management_system.group_warehouse_manager" id="menu_document_warehouse_dashboard" name="Dashboard" parent="menu_document_management_root" sequence="10"></menuitem>
+    <menuitem action="action_document_dashboard_customer" groups="document_management_system.group_customer" id="menu_document_dashboard_customer" name="Dashboard" parent="menu_document_management_root" sequence="10"></menuitem>
+    <menuitem action="action_document_document_company_manager" groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" id="menu_document_main_company_manager" name="Documents" parent="menu_document_management_root" sequence="20"></menuitem>
+    <menuitem action="action_document_document_customer" groups="document_management_system.group_customer" id="menu_document_main_customer" name="Documents" parent="menu_document_management_root" sequence="30"></menuitem>
+    <menuitem action="action_document_transfer_company_manager" groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" id="menu_transfer_main_company_manager" name="Transfers" parent="menu_document_management_root" sequence="40"></menuitem>
+    <menuitem action="action_document_borrowing_company_manager" groups="document_management_system.group_company_manager" id="menu_borrowing_main_company_manager" name="Borrows" parent="menu_document_management_root" sequence="50"></menuitem>
+    <menuitem action="action_document_borrowing_customer" groups="document_management_system.group_customer" id="menu_borrowing_main_customer" name="Borrows" parent="menu_document_management_root" sequence="50"></menuitem>
+    <menuitem action="action_document_destruction" groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" id="menu_destroy_main_company_manager" name="Destroy" parent="menu_document_management_root" sequence="60"></menuitem>
+    <menuitem action="action_account_move_extension" groups="document_management_system.group_customer" id="menu_invoices_customer" name="Invoices" parent="menu_document_management_root" sequence="70"></menuitem>
+    <menuitem groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" id="menu_configuration_main" name="Configuration" parent="menu_document_management_root" sequence="100"></menuitem>
+    <menuitem action="action_document_warehouse" groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" id="menu_document_warehouse" parent="menu_configuration_main" sequence="10"></menuitem>
+    <menuitem action="action_document_shelf" groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" id="menu_document_shelf" parent="menu_configuration_main" sequence="20"></menuitem>
+    <menuitem action="action_document_box" groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" id="menu_document_box" parent="menu_configuration_main" sequence="30"></menuitem>
+    <menuitem action="action_document_box_organization_wizard" groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" id="menu_box_organization_wizard" name="Organize Documents" parent="menu_configuration_main" sequence="5"></menuitem>
+  </data>
+</odoo>

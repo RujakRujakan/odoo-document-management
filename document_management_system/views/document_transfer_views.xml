@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Document Transfer Views -->
+  <record id="view_document_transfer_list" model="ir.ui.view">
+    <field name="name">document.transfer.list</field>
+    <field name="model">document.transfer</field>
+    <field name="arch" type="xml">
+      <list decoration-info="state=='draft'" decoration-muted="state=='cancelled'"
+        decoration-success="state=='completed'" decoration-warning="state=='in_progress'">
+        <field name="name"></field>
+        <field name="transfer_type"></field>
+        <field name="from_warehouse_id"></field>
+        <field name="to_warehouse_id"></field>
+        <field name="total_documents"
+          optional="'hide' if context.get('default_transfer_type') == 'box' else 'show'"></field>
+        <field name="total_boxes"
+          optional="'hide' if context.get('default_transfer_type') == 'document' else 'show'"></field>
+        <field name="transfer_date"></field>
+        <field name="customer_id"></field>
+        <field name="state" widget="badge"></field>
+      </list>
+    </field>
+  </record>
+  <record id="view_document_transfer_form" model="ir.ui.view">
+    <field name="name">document.transfer.form</field>
+    <field name="model">document.transfer</field>
+    <field name="arch" type="xml">
+      <form string="Transfer">
+        <header>
+          <button class="oe_highlight"
+            groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager"
+            invisible="state != 'draft'" name="action_start_transfer" string="Start Transfer"
+            type="object"></button>
+          <button class="oe_highlight"
+            groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager"
+            invisible="state != 'in_progress'" name="action_complete_transfer"
+            string="Complete Transfer" type="object"></button>
+          <button
+            groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager"
+            invisible="state != 'in_progress'" name="action_cancel_transfer" string="Cancel"
+            type="object"></button>
+          <button
+            groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager"
+            invisible="state != 'cancelled'" name="action_reset_to_draft" string="Reset to Draft"
+            type="object"></button>
+          <field
+            groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager"
+            name="state" statusbar_visible="draft,in_progress,completed" widget="statusbar"></field>
+        </header>
+        <sheet>
+          <group>
+            <group>
+              <field name="name"></field>
+              <field
+                groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager"
+                name="customer_id" readonly="state != 'draft'"></field>
+              <field groups="document_management_system.group_customer" name="customer_id"
+                options="{'no_open': True}" readonly="1"></field>
+              <field name="from_warehouse_id" readonly="state != 'draft'"></field>
+              <field name="to_warehouse_id" readonly="state not in ['draft', 'in_progress']"></field>
+            </group>
+            <group>
+              <field name="transfer_type" options="{'horizontal': true}" readonly="state != 'draft'"
+                widget="radio"></field>
+              <field name="transfer_date" readonly="state != 'draft'"></field>
+              <field invisible="state != 'completed'" name="actual_arrival_date"></field>
+              <field name="reason" readonly="state != 'draft'"></field>
+            </group>
+          </group>
+          <group>
+            <group string="Shipping Information">
+              <field name="carrier" readonly="state != 'draft'"></field>
+              <field name="tracking_number" readonly="state != 'draft'"></field>
+            </group>
+          </group>
+          <!-- Summary Information -->
+          <group invisible="state == 'draft'" string="Transfer Summary">
+            <group>
+              <field invisible="transfer_type != 'document'" name="total_documents"></field>
+              <field invisible="transfer_type != 'document'" name="total_document_quantity"></field>
+            </group>
+            <group>
+              <field invisible="transfer_type != 'box'" name="total_boxes"></field>
+            </group>
+          </group>
+          <!-- Document Transfer Lines -->
+          <field invisible="transfer_type != 'document'" name="document_line_ids">
+            <list editable="bottom">
+              <field name="sequence" widget="handle"></field>
+              <field name="document_id" readonly="parent.state != 'draft'"></field>
+              <field name="quantity" readonly="parent.state != 'draft'"></field>
+              <field name="available_quantity" readonly="parent.state != 'draft'"></field>
+              <field name="current_shelf_id" readonly="parent.state != 'draft'"></field>
+              <field name="current_box_id" readonly="parent.state != 'draft'"></field>
+              <field name="destination_shelf_id"></field>
+              <field name="destination_box_id"></field>
+            </list>
+          </field>
+          <!-- Box Transfer Lines -->
+          <field invisible="transfer_type != 'box'" name="box_line_ids">
+            <list editable="bottom">
+              <field name="sequence" widget="handle"></field>
+              <field name="box_id" readonly="parent.state != 'draft'"></field>
+              <field name="current_shelf_id" readonly="parent.state != 'draft'"></field>
+              <field name="destination_shelf_id"></field>
+              <field name="document_count"></field>
+            </list>
+          </field>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <!-- Document Transfer Kanban View -->
+  <record id="view_document_transfer_kanban" model="ir.ui.view">
+    <field name="name">document.transfer.kanban</field>
+    <field name="model">document.transfer</field>
+    <field name="arch" type="xml">
+      <kanban class="o_kanban_small_column">
+        <field name="name"></field>
+        <field name="transfer_type"></field>
+        <field name="from_warehouse_id"></field>
+        <field name="to_warehouse_id"></field>
+        <field name="customer_id"></field>
+        <field name="transfer_date"></field>
+        <field name="actual_arrival_date"></field>
+        <field name="total_documents"></field>
+        <field name="total_boxes"></field>
+        <field name="carrier"></field>
+        <field name="tracking_number"></field>
+        <field name="state"></field>
+        <field name="reason"></field>
+        <progressbar
+          colors="{&quot;draft&quot;: &quot;muted&quot;, &quot;in_progress&quot;: &quot;warning&quot;, &quot;completed&quot;: &quot;success&quot;, &quot;cancelled&quot;: &quot;danger&quot;}"
+          field="state"></progressbar>
+        <templates>
+          <t t-name="kanban-box">
+            <div class="oe_kanban_card oe_kanban_global_click">
+              <div class="oe_kanban_content">
+                <!-- Header with Transfer Name and Type -->
+                <div class="row">
+                  <div class="col-8">
+                    <strong>
+                      <field name="name"></field>
+                    </strong>
+                  </div>
+                  <div class="col-4 text-end">
+                    <span class="badge"
+                      t-attf-class="badge-#{record.transfer_type.raw_value == 'document' ? 'primary' : 'info'}">
+                      <t t-if="record.transfer_type.raw_value == 'document'"><i
+                          class="fa fa-file-text-o"></i> Documents</t>
+                      <t t-if="record.transfer_type.raw_value == 'box'"><i class="fa fa-archive"></i>
+                        Boxes</t>
+                    </span>
+                  </div>
+                </div>
+                <!-- Warehouse Transfer Info -->
+                <div class="row mt-2">
+                  <div class="col-12">
+                    <div class="d-flex align-items-center">
+                      <span class="text-muted small">
+                        <i class="fa fa-building-o"></i>
+                        <field name="from_warehouse_id"></field>
+                      </span>
+                      <i class="fa fa-arrow-right mx-2 text-muted"></i>
+                      <span class="text-muted small">
+                        <i class="fa fa-building-o"></i>
+                        <field name="to_warehouse_id"></field>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <!-- Customer and Date Info -->
+                <div class="row mt-3">
+                  <div class="col-12">
+                    <div class="text-muted small">
+                      <i class="fa fa-user"></i>
+                      <field name="customer_id"></field>
+                    </div>
+                    <div class="text-muted small">
+                      <i class="fa fa-calendar"></i>
+                      <field name="transfer_date"></field>
+                    </div>
+                  </div>
+                </div>
+                <!-- Quantity Info -->
+                <div class="row mt-1">
+                  <div class="col-12">
+                    <div class="text-muted small">
+                      <t t-if="record.transfer_type.raw_value == 'document'"><i
+                          class="fa fa-files-o me-1"></i> <field name="total_documents"></field>
+                        Documents</t>
+                      <t t-if="record.transfer_type.raw_value == 'box'"><i
+                          class="fa fa-archive me-1"></i> <field name="total_boxes"></field> Boxes</t>
+                    </div>
+                  </div>
+                </div>
+                <!-- Shipping Info (if available) -->
+                <div class="row mt-2"
+                  t-if="record.carrier.raw_value or record.tracking_number.raw_value">
+                  <div class="col-12">
+                    <div class="text-muted small" t-if="record.carrier.raw_value">
+                      <i class="fa fa-truck"></i>
+                      <field name="carrier"></field>
+                    </div>
+                    <div class="text-muted small" t-if="record.tracking_number.raw_value">
+                      <i class="fa fa-barcode"></i>
+                      <field name="tracking_number"></field>
+                    </div>
+                  </div>
+                </div>
+                <!-- Actual Arrival Date for Completed Transfers -->
+                <div class="row mt-2"
+                  t-if="record.state.raw_value == 'completed' and record.actual_arrival_date.raw_value">
+                  <div class="col-12">
+                    <div class="text-success small"><i class="fa fa-check-circle"></i> Arrived: <field
+                        name="actual_arrival_date"></field></div>
+                  </div>
+                </div>
+                <!-- Reason (if available) -->
+                <div class="row mt-2" t-if="record.reason.raw_value">
+                  <div class="col-12">
+                    <div class="text-muted small">
+                      <i class="fa fa-info-circle"></i>
+                      <field name="reason"></field>
+                    </div>
+                  </div>
+                </div>
+                <!-- Footer with State -->
+                <div class="row mt-3">
+                  <div class="col-12">
+                    <field name="state"
+                      options="{'classes': {'draft': 'secondary', 'in_progress': 'warning', 'completed': 'success', 'cancelled': 'danger'}}"
+                      widget="label_selection"></field>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="view_document_transfer_search" model="ir.ui.view">
+    <field name="name">document.transfer.search</field>
+    <field name="model">document.transfer</field>
+    <field name="arch" type="xml">
+      <search string="Transfers">
+        <field name="name"></field>
+        <field name="from_warehouse_id"></field>
+        <field name="to_warehouse_id"></field>
+        <field name="customer_id"></field>
+        <field name="carrier"></field>
+        <field name="tracking_number"></field>
+        <filter domain="[('state', '=', 'draft')]" name="draft" string="Draft"></filter>
+        <filter domain="[('state', '=', 'in_progress')]" name="in_progress" string="In Progress"></filter>
+        <filter domain="[('state', '=', 'completed')]" name="completed" string="Completed"></filter>
+        <filter domain="[('state', '=', 'cancelled')]" name="cancelled" string="Cancelled"></filter>
+        <separator></separator>
+        <filter domain="[('transfer_type', '=', 'document')]" name="document_transfers"
+          string="Transfers"></filter>
+        <filter domain="[('transfer_type', '=', 'box')]" name="box_transfers" string="Box Transfers"></filter>
+        <separator></separator>
+        <group expand="0" string="Group By">
+          <filter context="{'group_by': 'transfer_type'}" name="group_transfer_type"
+            string="Transfer Type"></filter>
+          <filter context="{'group_by': 'state'}" name="group_state" string="State"></filter>
+          <filter context="{'group_by': 'from_warehouse_id'}" name="group_from_warehouse"
+            string="From Warehouse"></filter>
+          <filter context="{'group_by': 'to_warehouse_id'}" name="group_to_warehouse"
+            string="To Warehouse"></filter>
+          <filter context="{'group_by': 'customer_id'}" name="group_responsible"
+            string="Responsible User"></filter>
+          <filter context="{'group_by': 'transfer_date:month'}" name="group_transfer_date"
+            string="Transfer Date"></filter>
+        </group>
+      </search>
+    </field>
+  </record>
+  <!--   <record id="action_document_transfer" model="ir.actions.act_window">
+    <field name="name">Document Transfers</field>
+    <field name="res_model">document.transfer</field>
+    <field name="view_mode">kanban,list,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">
+                No document transfers yet!
+      </p>
+      <p>
+                Track document or boxes movements between different warehouses.
+      </p>
+    </field>
+  </record> -->
+  <!-- Actions -->
+  <record id="action_document_transfer_company_manager" model="ir.actions.act_window">
+    <field name="name">Document Transfers</field>
+    <field name="res_model">document.transfer</field>
+    <field name="view_mode">list,kanban,form</field>
+    <field eval="[(4, ref('document_management_system.group_company_manager'))]" name="groups_id"></field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">No document transfers yet!</p>
+      <p>Track document or boxes movements between different warehouses.</p>
+    </field>
+  </record>
+  <record id="action_document_transfer_customer" model="ir.actions.act_window">
+    <field name="name">Document Transfers</field>
+    <field name="res_model">document.transfer</field>
+    <field name="view_mode">kanban,list,form</field>
+    <field eval="[(4, ref('document_management_system.group_customer'))]" name="groups_id"></field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">No document transfers yet!</p>
+      <p>Track document or boxes movements between different warehouses.</p>
+    </field>
+  </record>
+  <record id="action_document_transfer_form_only" model="ir.actions.act_window">
+    <field name="name">New Transfer</field>
+    <field name="res_model">document.transfer</field>
+    <field name="view_mode">form</field>
+    <field name="target">current</field>
+    <!-- atau "new" jika ingin popup -->
+    <field name="context">{}</field>
+  </record>
+</odoo>

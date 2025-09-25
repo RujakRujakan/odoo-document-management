@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Document Configuration Form View -->
+    <record id="view_document_configuration_form" model="ir.ui.view">
+        <field name="name">Document Configuration Form</field>
+        <field name="model">document.configuration</field>
+        <field name="arch" type="xml">
+            <form string="Document Configuration">
+                <sheet>
+                    <div class="row mt16 o_settings_container">
+                        <div class="col-12 col-lg-6 o_setting_box">
+                            <div class="o_setting_left_pane">
+                                <field name="central_warehouse_id"/>
+                            </div>
+                            <div class="o_setting_right_pane">
+                                <label for="central_warehouse_id"/>
+                                <div class="text-muted">
+                                    Select the default warehouse for new documents
+                                </div>
+                                <div class="mt8">
+                                    <field name="central_warehouse_id" 
+                                           options="{'no_create': True, 'no_open': True}"
+                                           placeholder="Choose a warehouse..."/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+                <footer>
+                    <button string="Save" type="object" name="set_values" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Menu item for Document Configuration -->
+    <record id="action_document_configuration" model="ir.actions.act_window">
+        <field name="name">Document Configuration</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">document.configuration</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+    </record>
+
+    <!-- Alternative: Add as a Server Action that can be called from anywhere -->
+    <record id="action_configure_central_warehouse" model="ir.actions.server">
+        <field name="name">Configure Central Warehouse</field>
+        <field name="model_id" ref="model_document_document"/>
+        <field name="state">code</field>
+        <field name="code">
+            action = {
+                'name': 'Document Configuration',
+                'type': 'ir.actions.act_window',
+                'res_model': 'document.configuration',
+                'view_mode': 'form',
+                'target': 'new',
+            }
+        </field>
+    </record>
+</odoo>
