@@ -6,11 +6,8 @@
       <div class="document-dashboard">
         <!-- Dashboard Header -->
         <div class="dashboard-header">
-          <h1 class="dashboard-title"><!-- <i class="fa fa-tachometer-alt"></i> -->Dashboard</h1>
+          <h1 class="dashboard-title">Dashboard</h1>
           <div class="dashboard-actions">
-            <!-- <button class="btn btn-primary" id="new-borrowing-btn" t-on-click="createNewBorrowing">
-                                    <i class="fa fa-plus"></i> New Borrowing
-                                </button> -->
             <button class="btn btn-primary" id="refresh-dashboard" t-on-click="refreshDashboard"><i class="fa fa-refresh"></i> Refresh</button>
           </div>
         </div>
@@ -35,7 +32,7 @@
                 <p class="kpi-label">Documents</p>
               </div>
             </div>
-            <div class="kpi-card" t-on-click="viewActiveTransfers">
+            <div class="kpi-card" t-on-click="viewAllDocuments">
               <div class="kpi-icon active-transfers">
                 <i class="fa fa-exchange"></i>
               </div>

@@ -36,8 +36,13 @@
             string="Cancel" type="object" />
           <field groups="document_management_system.group_company_manager" name="state"
             statusbar_visible="draft,borrowed,returned" widget="statusbar" />
+
+          <button groups="document_management_system.group_customer" name="action_user_send" type="object" string="Send" class="btn-primary" invisible="not (user_state == 'draft' and state == 'draft')"/>
+          <button groups="document_management_system.group_customer" name="action_user_set_draft" type="object" string="Draft" class="btn-secondary" invisible="not state == 'draft'"/>
+          <field groups="document_management_system.group_customer" name="combined_state" statusbar_visible="draft,send,borrowed,returned" widget="statusbar"/>
         </header>
         <sheet>
+          <div groups="document_management_system.group_customer" class="alert alert-warning" invisible="user_state != 'draft'" role="alert"><strong>Draft!</strong> This document is still in draft status. Please <b>Send</b> it so that it can be processed by the admin.</div>
           <group>
             <group>
               <field name="name" readonly="1" />

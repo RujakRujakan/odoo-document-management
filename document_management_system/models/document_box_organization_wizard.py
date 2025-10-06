@@ -22,11 +22,75 @@ class DocumentBoxOrganizationWizard(models.TransientModel):
     target_box_id = fields.Many2one('document.box', string='Target Box')
     target_shelf_id = fields.Many2one('document.shelf', string='Target Shelf')
 
-    # New box creation
+    # New box creation - Basic fields
     new_box_name = fields.Char(string='New Box Name')
     new_box_code = fields.Char(string='New Box Code')
     new_box_capacity = fields.Integer(string='Box Capacity', default=50)
     new_box_description = fields.Text(string='Description')
+
+    # New box creation - Enhanced fields
+    box_status = fields.Selection([
+        ('active', 'Active'),
+        ('archived', 'Archived'),
+        ('full', 'Full'),
+    ], string='Box Status', default='active')
+
+    primary_document_type = fields.Selection([
+        ('legal', 'Legal Document'),
+        ('employment_agreement', 'Employment Agreement'),
+        ('business_contract', 'Business Contract'),
+        ('financial_report', 'Financial Report'),
+        ('meeting_minutes', 'Meeting Minutes'),
+        ('degree_letter', 'Decree Letter'),
+        ('mixed', 'Mixed Types'),
+        ('other', 'Other'),
+    ], string='Primary Document Type')
+
+    organization_method = fields.Selection([
+        ('type', 'By Document Type'),
+        ('customer', 'By Customer'),
+        ('date', 'By Date'),
+        ('alphabetical', 'Alphabetical'),
+        ('manual', 'Manual Organization'),
+    ], string='Organization Method', default='manual')
+
+    # Physical characteristics
+    box_color = fields.Selection([
+        ('red', 'Red'),
+        ('blue', 'Blue'), 
+        ('green', 'Green'),
+        ('yellow', 'Yellow'),
+        ('black', 'Black'),
+        ('white', 'White'),
+        ('gray', 'Gray'),
+    ], string='Box Color')
+
+    box_size = fields.Selection([
+        ('small', 'Small (A4)'),
+        ('medium', 'Medium (A3)'), 
+        ('large', 'Large (Legal)'),
+        ('extra_large', 'Extra Large'),
+    ], string='Box Size', default='medium')
+
+    weight_limit = fields.Float(string='Weight Limit (kg)', default=10.0)
+
+    # Access control
+    access_level = fields.Selection([
+        ('public', 'Public Access'),
+        ('restricted', 'Restricted Access'),
+        ('confidential', 'Confidential'),
+        ('top_secret', 'Top Secret'),
+    ], string='Access Level', default='public')
+
+    authorized_user_ids = fields.Many2many(
+        'res.users',
+        'doc_box_org_wizard_users_rel',
+        'wizard_id', 'user_id',
+        string='Authorized Users'
+    )
+
+    location_notes = fields.Text(string='Location Notes')
+    barcode = fields.Char(string='Barcode')
 
     # Summary information
     selected_document_count = fields.Integer(
@@ -55,14 +119,10 @@ class DocumentBoxOrganizationWizard(models.TransientModel):
     def _onchange_source_warehouse(self):
         """Filter shelves and boxes when source warehouse changes"""
         if self.source_warehouse_id:
-            # Filter shelves in the selected warehouse
             shelf_domain = [('warehouse_id', '=', self.source_warehouse_id.id)]
-            # Filter source boxes in the selected warehouse
             source_box_domain = [('warehouse_id', '=', self.source_warehouse_id.id)]
-            # Filter target boxes in the selected warehouse
             target_box_domain = [('warehouse_id', '=', self.source_warehouse_id.id)]
             
-            # Clear related fields when warehouse changes
             self.target_shelf_id = False
             self.source_box_id = False
             self.target_box_id = False
@@ -88,13 +148,10 @@ class DocumentBoxOrganizationWizard(models.TransientModel):
     def _onchange_target_shelf(self):
         """Filter target boxes when shelf changes"""
         if self.target_shelf_id:
-            # Only filter target boxes by shelf if a shelf is selected
             target_box_domain = [('shelf_id', '=', self.target_shelf_id.id)]
-            # Clear target box when shelf changes
             self.target_box_id = False
             return {'domain': {'target_box_id': target_box_domain}}
         elif self.source_warehouse_id:
-            # If no shelf but warehouse is selected, show all boxes in warehouse
             return {'domain': {'target_box_id': [('warehouse_id', '=', self.source_warehouse_id.id)]}}
         else:
             return {'domain': {'target_box_id': []}}
@@ -103,15 +160,12 @@ class DocumentBoxOrganizationWizard(models.TransientModel):
     def _onchange_source_box(self):
         """Filter documents when source box changes"""
         if self.source_box_id:
-            # Update source warehouse if not already set
             if not self.source_warehouse_id:
                 self.source_warehouse_id = self.source_box_id.warehouse_id
             
-            # Filter documents in the selected source box
             document_domain = [('box_id', '=', self.source_box_id.id)]
             return {'domain': {'document_ids': document_domain}}
         elif self.source_warehouse_id:
-            # If no source box but warehouse is selected, show all documents in warehouse
             return {'domain': {'document_ids': [
                 ('current_warehouse_id', '=', self.source_warehouse_id.id),
                 ('state', 'in', ['available', 'partially_borrowed'])
@@ -133,7 +187,6 @@ class DocumentBoxOrganizationWizard(models.TransientModel):
         if not self.target_box_id:
             raise UserError(_('Please select a target box.'))
 
-        # Check capacity
         total_documents = sum(self.document_ids.mapped('available_quantity'))
         if total_documents > self.target_box_id.available_space:
             raise ValidationError(
@@ -141,7 +194,6 @@ class DocumentBoxOrganizationWizard(models.TransientModel):
                 (total_documents, self.target_box_id.available_space)
             )
 
-        # Move documents
         for document in self.document_ids:
             document.write({
                 'box_id': self.target_box_id.id,
@@ -163,21 +215,36 @@ class DocumentBoxOrganizationWizard(models.TransientModel):
         if not self.document_ids:
             raise UserError(_('Please select documents to organize.'))
 
-        # Check if code is unique
         existing_box = self.env['document.box'].search([('code', '=', self.new_box_code)])
         if existing_box:
             raise ValidationError(_('Box code "%s" already exists.') % self.new_box_code)
 
-        # Create new box
-        new_box = self.env['document.box'].create({
+        # Prepare all box values
+        box_vals = {
             'name': self.new_box_name,
             'code': self.new_box_code,
             'shelf_id': self.target_shelf_id.id,
             'capacity': self.new_box_capacity,
             'description': self.new_box_description,
-        })
+            'box_status': self.box_status,
+            'primary_document_type': self.primary_document_type,
+            'organization_method': self.organization_method,
+            'box_color': self.box_color,
+            'box_size': self.box_size,
+            'weight_limit': self.weight_limit,
+            'access_level': self.access_level,
+            'location_notes': self.location_notes,
+            'barcode': self.barcode,
+        }
+        
+        # Add authorized users if access level is restricted
+        if self.access_level != 'public' and self.authorized_user_ids:
+            box_vals['authorized_user_ids'] = [(6, 0, self.authorized_user_ids.ids)]
 
-        # Move documents to new box
+        # Create new box
+        new_box = self.env['document.box'].create(box_vals)
+
+        # Check capacity
         total_documents = sum(self.document_ids.mapped('available_quantity'))
         if total_documents > self.new_box_capacity:
             raise ValidationError(
@@ -185,6 +252,7 @@ class DocumentBoxOrganizationWizard(models.TransientModel):
                 (total_documents, self.new_box_capacity)
             )
 
+        # Move documents to new box
         for document in self.document_ids:
             document.write({
                 'box_id': new_box.id,

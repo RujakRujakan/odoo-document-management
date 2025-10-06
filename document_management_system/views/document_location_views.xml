@@ -296,66 +296,123 @@
       <form string="Document Box Organization">
         <sheet>
           <group>
-            <field name="action_type" options="{'horizontal': true}" widget="radio"></field>
+            <field name="action_type" widget="radio" options="{'horizontal': true}"/>
           </group>
+          
+          <!-- Move to Box Section -->
           <group invisible="action_type != 'move_to_box'">
             <group>
-              <field name="source_warehouse_id"></field>
-              <field domain="[('warehouse_id', '=', source_warehouse_id)]" name="source_box_id"></field>
+              <field name="source_warehouse_id"/>
+              <field name="source_box_id" domain="[('warehouse_id', '=', source_warehouse_id)]"/>
             </group>
             <group>
-              <field domain="[('warehouse_id', '=', source_warehouse_id)]" name="target_shelf_id"></field>
-              <field domain="[('shelf_id', '=', target_shelf_id)]" name="target_box_id"></field>
-              <field name="available_space_target" readonly="action_type == 'move_to_box'"></field>
+              <field name="target_shelf_id" domain="[('warehouse_id', '=', source_warehouse_id)]"/>
+              <field name="target_box_id" domain="[('shelf_id', '=', target_shelf_id)]"/>
+              <field name="available_space_target" readonly="action_type == 'move_to_box'"/>
             </group>
           </group>
+          
+          <!-- Create Box with Documents Section -->
           <group invisible="action_type != 'create_box_with_docs'">
-            <group>
-              <field name="source_warehouse_id" required="action_type == 'create_box_with_docs'"></field>
-              <field name="new_box_name" required="action_type == 'create_box_with_docs'"></field>
-              <field name="new_box_capacity"></field>
+            <group string="Basic Information">
+              <field name="source_warehouse_id" required="action_type == 'create_box_with_docs'"/>
+              <field name="target_shelf_id" 
+                     domain="[('warehouse_id', '=', source_warehouse_id)]" 
+                     required="action_type == 'create_box_with_docs'"/>
+              <field name="new_box_name" required="action_type == 'create_box_with_docs'"/>
+              <field name="new_box_code" required="action_type == 'create_box_with_docs'"/>
+              <field name="barcode"/>
             </group>
-            <group>
-              <field domain="[('warehouse_id', '=', source_warehouse_id)]" name="target_shelf_id" required="action_type == 'create_box_with_docs'"></field>
-              <field name="new_box_description"></field>
+            <group string="Capacity &amp; Organization">
+              <field name="new_box_capacity"/>
+              <field name="primary_document_type"/>
+              <field name="organization_method"/>
             </group>
           </group>
+          
+          <!-- Additional Box Properties (only for create_box_with_docs) -->
+          <group invisible="action_type != 'create_box_with_docs'">
+            <group string="Physical Properties">
+              <field name="box_color"/>
+              <field name="box_size"/>
+              <field name="weight_limit"/>
+            </group>
+            <group string="Access Control">
+              <field name="access_level"/>
+              <field name="authorized_user_ids" 
+                     widget="many2many_tags" 
+                     invisible="access_level == 'public'"/>
+            </group>
+          </group>
+          
+          <!-- Location Notes & Description -->
+          <group invisible="action_type != 'create_box_with_docs'">
+            <group string="Description">
+              <field name="new_box_description" nolabel="1" placeholder="Enter box description..."/>
+            </group>
+            <group string="Location Notes">
+              <field name="location_notes" nolabel="1" placeholder="Enter detailed location notes..."/>
+            </group>
+          </group>
+          
+          <!-- Notebook with Documents and Summary -->
           <notebook>
             <page string="Documents to Organize">
-              <field domain="[('state', 'in', ['available', 'partially_borrowed']), ('box_id', '=', source_box_id)]" invisible="action_type != 'move_to_box'" name="document_ids">
-                <list decoration-info="state == 'available'" decoration-warning="state == 'partially_borrowed'">
-                  <field name="code"></field>
-                  <field name="name"></field>
-                  <field name="document_type"></field>
-                  <field name="customer_id"></field>
-                  <field name="state"></field>
-                  <field name="available_quantity"></field>
-                  <field name="box_id"></field>
+              <!-- For Move to Box action -->
+              <field name="document_ids" 
+                     invisible="action_type != 'move_to_box'"
+                     domain="[('state', 'in', ['available', 'partially_borrowed']), ('box_id', '=', source_box_id)]">
+                <list decoration-info="state == 'available'" 
+                      decoration-warning="state == 'partially_borrowed'">
+                  <field name="code"/>
+                  <field name="name"/>
+                  <field name="document_type"/>
+                  <field name="customer_id"/>
+                  <field name="state"/>
+                  <field name="available_quantity"/>
+                  <field name="box_id"/>
                 </list>
               </field>
-              <field domain="[('state', 'in', ['available', 'partially_borrowed']), ('current_warehouse_id', '=', source_warehouse_id)]" invisible="action_type != 'create_box_with_docs'" name="document_ids">
-                <list decoration-info="state == 'available'" decoration-warning="state == 'partially_borrowed'">
-                  <field name="code"></field>
-                  <field name="name"></field>
-                  <field name="document_type"></field>
-                  <field name="customer_id"></field>
-                  <field name="state"></field>
-                  <field name="available_quantity"></field>
-                  <field name="box_id"></field>
+              
+              <!-- For Create Box action -->
+              <field name="document_ids" 
+                     invisible="action_type != 'create_box_with_docs'"
+                     domain="[('state', 'in', ['available', 'partially_borrowed']), ('current_warehouse_id', '=', source_warehouse_id)]">
+                <list decoration-info="state == 'available'" 
+                      decoration-warning="state == 'partially_borrowed'">
+                  <field name="code"/>
+                  <field name="name"/>
+                  <field name="document_type"/>
+                  <field name="customer_id"/>
+                  <field name="state"/>
+                  <field name="available_quantity"/>
+                  <field name="box_id"/>
                 </list>
               </field>
             </page>
+            
             <page string="Summary">
               <group>
-                <field name="selected_document_count"></field>
-                <field invisible="target_box_id == False" name="available_space_target"></field>
+                <group>
+                  <field name="selected_document_count"/>
+                  <field name="available_space_target" invisible="target_box_id == False"/>
+                </group>
+                <group invisible="action_type != 'create_box_with_docs'">
+                  <div class="o_form_label">New Box Configuration</div>
+                  <div class="text-muted">
+                    <p>Box Name: <field name="new_box_name" readonly="1" class="oe_inline"/></p>
+                    <p>Box Code: <field name="new_box_code" readonly="1" class="oe_inline"/></p>
+                    <p>Capacity: <field name="new_box_capacity" readonly="1" class="oe_inline"/> documents</p>
+                    <p>Status: <field name="box_status" readonly="1" class="oe_inline"/></p>
+                  </div>
+                </group>
               </group>
             </page>
           </notebook>
         </sheet>
         <footer>
-          <button class="btn-primary" name="action_execute" string="Execute" type="object"></button>
-          <button class="btn-secondary" special="cancel" string="Cancel"></button>
+          <button name="action_execute" string="Execute" type="object" class="btn-primary"/>
+          <button special="cancel" string="Cancel" class="btn-secondary"/>
         </footer>
       </form>
     </field>

@@ -552,28 +552,9 @@ export class WarehouseDashboardManager extends Component {
   }
 
   async viewBorrowedDocuments() {
-    const domain = [["state", "in", ["partially_borrowed", "fully_borrowed"]]];
-    if (this.state.selectedWarehouse) {
-      domain.push([
-        "current_warehouse_id",
-        "=",
-        this.state.selectedWarehouse.id,
-      ]);
-    }
-    if (this.action) {
-      return this.action.doAction({
-        name: "Borrowed Documents",
-        type: "ir.actions.act_window",
-        res_model: "document.document",
-        view_mode: "list,form",
-        views: [
-          [false, "list"],
-          [false, "form"],
-        ],
-        domain: domain,
-        target: "current",
-      });
-    }
+    return this.action.doAction(
+      "document_management_system.action_document_borrowing_company_manager"
+    );
   }
 
   async viewIncomingTransfers() {

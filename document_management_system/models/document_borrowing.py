@@ -135,13 +135,68 @@ class DocumentBorrowing(models.Model):
         help="Total quantity remaining to be returned",
     )
 
+    user_state = fields.Selection(
+        [('draft', 'Draft'), ('send', 'Send')],
+        string='State',
+        default='draft',
+        required=True,
+        tracking=True,
+        help='User-level status: draft=user editing(hidden from admin), send=user submitted(visible to admin)'
+    )
+
+    combined_state = fields.Selection([
+        ('draft', 'Draft'),
+        ('send', 'Send'),
+        ('borrowed', 'Borrowed'),
+        ('partially_returned', 'Partially Returned'),
+        ('returned', 'Returned'),
+        ('overdue', 'Overdue'),
+        ('cancelled', 'Cancelled'),
+    ], string='State', compute='_compute_combined_state', store=True)
+
     @api.model
     def create(self, vals):
-        if vals.get("name", _("New")) == _("New"):
-            vals["name"] = self.env["ir.sequence"].next_by_code(
-                "document.borrowing"
-            ) or _("New")
+        if vals.get('name', _('New')) == _('New'):
+            vals['name'] = self.env['ir.sequence'].next_by_code('document.borrowing') or _('New')
+        if 'user_state' not in vals:
+            vals['user_state'] = 'draft'
         return super(DocumentBorrowing, self).create(vals)
+
+    def action_user_send(self):
+        for rec in self:
+            rec.user_state = 'send'
+            rec.message_post(body=_("Borrowing submitted by user (Send)"))
+    
+    def action_user_set_draft(self):
+        for rec in self:
+            rec.user_state = 'draft'
+            rec.message_post(body=_("Borrowing reverted to Draft by user"))
+
+    @api.depends('user_state', 'state', 'create_uid')
+    def _compute_combined_state(self):
+        for rec in self:
+            if not rec.create_uid or not rec.create_uid.id:
+                if rec.user_state == 'draft':
+                    rec.combined_state = 'draft'
+                elif rec.user_state == 'send':
+                    rec.combined_state = 'send' if rec.state == 'draft' else rec.state
+                else:
+                    rec.combined_state = False
+                continue
+            try:
+                created_by_customer = rec.create_uid.has_group('document_management_system.group_customer')
+            except Exception:
+                created_by_customer = False
+    
+            if not created_by_customer:
+                rec.combined_state = rec.state
+            else:
+                if rec.user_state == 'draft':
+                    rec.combined_state = 'draft'
+                elif rec.user_state == 'send':
+                    rec.combined_state = 'send' if rec.state == 'draft' else rec.state
+                else:
+                    rec.combined_state = False
 
     @api.depends("borrowing_line_ids.state")
     def _compute_state(self):

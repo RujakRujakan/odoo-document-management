@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+  <record id="action_document_reject_wizard" model="ir.actions.act_window">
+    <field name="name">Reject Document</field>
+    <field name="res_model">document.reject.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="context">{'default_document_id': active_id}</field>
+  </record>
   <!-- Document Views with Lost and Damaged Fields -->
   <record id="view_document_document_list" model="ir.ui.view">
     <field name="name">document.document.list</field>
@@ -16,7 +23,8 @@
         <field name="available_quantity"></field>
         <field name="destroyed_quantity"></field>
         <field name="borrowed_quantity" optional="hide"></field>
-        <field name="state" widget="badge"></field>
+        <field name="state" widget="badge" groups="document_management_system.group_company_manager"></field>
+        <field name="combined_state" widget="badge" groups="document_management_system.group_customer"></field>
         <field name="customer_id"></field>
         <field name="created_date" optional="hide"></field>
         <field name="is_overdue" optional="hide"></field>
@@ -30,9 +38,16 @@
       <form string="Document">
         <header>
           <button class="btn-primary" groups="document_management_system.group_company_manager" invisible="state != 'draft'" name="action_make_available" string="Make Available" type="object"></button>
-          <button class="btn-secondary" groups="document_management_system.group_company_manager" invisible="state != 'available'" name="action_return_document" string="Return" type="object"></button>
+          <button class="btn-danger" groups="document_management_system.group_company_manager" name="%(action_document_reject_wizard)d" type="action" string="Reject" invisible="not (user_state == 'send' and state == 'draft')"/>
+          <button class="btn-secondary" groups="document_management_system.group_company_manager" invisible="state != 'available' or is_transfer" name="action_return_document" string="Return" type="object"></button>
           <button class="btn-secondary" groups="document_management_system.group_company_manager,document_management_system.group_warehouse_manager" invisible="state != 'available'" name="action_download_qr_code" string="Download QR Code" type="object"></button>
           <field groups="document_management_system.group_company_manager" name="state" statusbar_visible="draft,available,returned" widget="statusbar"></field>
+
+          <button groups="document_management_system.group_customer" name="action_user_send" type="object" string="Send" class="btn-primary" invisible="not (user_state == 'draft' and state == 'draft')"/>
+          <button groups="document_management_system.group_customer" name="action_user_set_draft" type="object" string="Draft" class="btn-secondary" invisible="not (user_state == 'send' and state == 'draft')"/>
+          <button groups="document_management_system.group_customer" name="action_request_return" type="object" string="Request Return" class="btn-danger" invisible="not can_request_return"/>
+          <button groups="document_management_system.group_customer" name="action_cancel_request_return" type="object" string="Cancel Return Request" class="btn-secondary" invisible="not is_return_requested or state != 'available'"/>
+          <field groups="document_management_system.group_customer" name="combined_state" statusbar_visible="draft,send,available,returned" widget="statusbar"></field>
         </header>
         <sheet>
           <div class="oe_button_box" name="button_box">
@@ -43,6 +58,10 @@
               <field name="borrowing_line_ids" string="Borrows" widget="statinfo"></field>
             </button>
           </div>
+          <div groups="document_management_system.group_customer" class="alert alert-danger" invisible="not admin_message" role="alert"><strong>Message from Admin:</strong><field name="admin_message" readonly="1"/></div>
+          <div groups="document_management_system.group_customer" class="alert alert-warning" invisible="user_state != 'draft'" role="alert"><strong>Draft!</strong> This document is still in draft status. Please <b>Send</b> it so that it can be processed by the admin.</div>
+          <div groups="document_management_system.group_customer" class="alert alert-warning" invisible="not is_return_requested or state == 'returned'" role="alert"><strong>Return Requested!</strong> You have requested this document to be returned. Please wait for the admin to process it.</div>
+          <div groups="document_management_system.group_company_manager" class="alert alert-danger" invisible="not is_return_requested or state == 'returned'" role="alert"><strong>Return Requested!</strong> This document has been requested for return by the user. Please take action.</div>
           <div class="alert alert-danger" invisible="not is_overdue" role="alert"><strong>Overdue!</strong> This document has overdue copies that need to be returned.</div>
           <div class="alert alert-warning" invisible="state != 'fully_borrowed'" role="alert"><strong>Fully Borrowed!</strong> All copies of this document are currently borrowed.</div>
           <div class="alert alert-info" invisible="state != 'partially_borrowed'" role="alert"><strong>Partially Borrowed!</strong> Some copies of this document are currently borrowed.</div>
@@ -212,6 +231,24 @@
           </t>
         </templates>
       </kanban>
+    </field>
+  </record>
+  <record id="view_document_reject_wizard_form" model="ir.ui.view">
+    <field name="name">document.reject.wizard.form</field>
+    <field name="model">document.reject.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Reject Document">
+        <sheet>
+          <group>
+            <field name="document_id" readonly="1"/>
+            <field name="rejection_reason"/>
+          </group>
+          <footer>
+            <button string="Cancel" class="btn-secondary" special="cancel"/>
+            <button string="Reject" type="object" name="action_confirm_reject" class="btn-danger"/>
+          </footer>
+        </sheet>
+      </form>
     </field>
   </record>
   <record id="view_document_document_search" model="ir.ui.view">

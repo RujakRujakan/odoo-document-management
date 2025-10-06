@@ -5,6 +5,7 @@ from . import (
     document_borrowing,
     document_box,
     document_box_organization_wizard,
+    document_reject_wizard,
     document_box_position,
     document_configuration,
     document_dashboard,

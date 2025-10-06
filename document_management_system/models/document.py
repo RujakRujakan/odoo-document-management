@@ -126,6 +126,7 @@ class Document(models.Model):
             ("partially_borrowed", "Partially Borrowed"),
             ("fully_borrowed", "Fully Borrowed"),
             ("returned", "Returned"),
+            ("rejected", "Rejected"), 
         ],
         string="State",
         default="draft",
@@ -195,6 +196,37 @@ class Document(models.Model):
         help="QR Code for the document",
     )
 
+    user_state = fields.Selection(
+        [("draft", "Draft"), ("send", "Send")],
+        string="Status",
+        default="draft",
+        tracking=True,
+        help="User-level status: draft = user still editing (hidden from admin), send = user submitted (visible to admin)",
+    )
+
+    combined_state = fields.Selection([
+        ('draft', 'Draft'),
+        ('send', 'Send'),
+        ("available", "Available"),
+        ("partially_borrowed", "Partially Borrowed"),
+        ("fully_borrowed", "Fully Borrowed"),
+        ("returned", "Returned"),
+        ("rejected", "Rejected"), 
+    ], string="State", compute="_compute_combined_state", store=True)
+
+    is_return_requested = fields.Boolean(
+        string="Return Requested",
+        default=False,
+        tracking=True,
+        help="Set to true when user requests a return"
+    )
+
+    admin_message = fields.Text(string="Admin Message")
+
+    can_request_return = fields.Boolean(
+        string="Can Request Return", compute="_compute_can_request_return"
+    )
+
     _sql_constraints = [
         ("code_unique", "UNIQUE(code)", "Document code must be unique!"),
         (
@@ -218,6 +250,52 @@ class Document(models.Model):
                 return warehouse.id
         return False
 
+    def action_request_return(self):
+        """Dipanggil user untuk minta return document"""
+        for rec in self:
+            rec.is_return_requested = True
+            rec.message_post(body=_("User has requested to return this document."))
+    
+    def action_cancel_request_return(self):
+        """Opsional: biar user bisa batalkan request"""
+        for rec in self:
+            rec.is_return_requested = False
+            rec.message_post(body=_("User has canceled the return request."))
+
+    @api.depends("state", "is_return_requested", "is_transfer")
+    def _compute_can_request_return(self):
+        for rec in self:
+            rec.can_request_return = (
+                rec.state == "available"
+                and not rec.is_return_requested
+                and not rec.is_transfer
+            )
+
+    @api.depends('user_state', 'state', 'create_uid')
+    def _compute_combined_state(self):
+        for rec in self:
+            if not rec.create_uid or not rec.create_uid.id:
+                # record baru dibuat di form, belum ada create_uid → ikuti user_state dulu
+                if rec.user_state == 'draft':
+                    rec.combined_state = 'draft'
+                elif rec.user_state == 'send':
+                    rec.combined_state = 'send' if rec.state == 'draft' else rec.state
+                else:
+                    rec.combined_state = False
+                continue
+    
+            # kalau dokumen dibuat oleh admin (bukan customer) → langsung pakai state
+            if not rec.create_uid.has_group('document_management_system.group_customer'):
+                rec.combined_state = rec.state
+            else:
+                # dokumen dibuat oleh user (customer)
+                if rec.user_state == 'draft':
+                    rec.combined_state = 'draft'
+                elif rec.user_state == 'send':
+                    rec.combined_state = 'send' if rec.state == 'draft' else rec.state
+                else:
+                    rec.combined_state = False
+
     @api.model
     def create(self, vals):
         if vals.get("code", _("New")) == _("New"):
@@ -231,7 +309,23 @@ class Document(models.Model):
             if default_warehouse:
                 vals["current_warehouse_id"] = default_warehouse
 
+        if "user_state" not in vals:
+            vals["user_state"] = "draft"
+
         return super(Document, self).create(vals)
+
+    def action_user_send(self):
+        """Called by customer (user) to submit document for admin review/viewing"""
+        for rec in self:
+            rec.user_state = "send"
+            # optional: add chatter note
+            rec.message_post(body=_("Document submitted by user (Send)"))
+
+    def action_user_set_draft(self):
+        """Allow user to revert document back to draft (if needed)"""
+        for rec in self:
+            rec.user_state = "draft"
+            rec.message_post(body=_("Document reverted to Draft by user"))
 
     @api.depends(
         "borrowing_line_ids",

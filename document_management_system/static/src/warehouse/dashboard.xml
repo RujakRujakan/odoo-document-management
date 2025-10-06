@@ -14,17 +14,20 @@
         </div>
         <div class="o_dashboard_actions">
           <div class="btn-group me-2" t-if="state.warehouses and state.warehouses.length > 1">
-            <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" type="button">
+            <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"
+              type="button">
               <i class="fa fa-building me-1"></i>
               <t t-esc="state.selectedWarehouse?.name || 'All Warehouses'"></t>
             </button>
             <ul class="dropdown-menu">
               <li>
-                <a class="dropdown-item" href="#" t-on-click="() => this.selectWarehouse(null)"><i class="fa fa-list me-2"></i>All Warehouses</a>
+                <a class="dropdown-item" href="#" t-on-click="() => this.selectWarehouse(null)"><i
+                    class="fa fa-list me-2"></i>All Warehouses</a>
               </li>
               <t t-as="warehouse" t-foreach="state.warehouses" t-key="warehouse.id">
                 <li>
-                  <a class="dropdown-item" href="#" t-on-click="() => this.selectWarehouse(warehouse)">
+                  <a class="dropdown-item" href="#"
+                    t-on-click="() => this.selectWarehouse(warehouse)">
                     <i class="fa fa-warehouse me-2"></i>
                     <t t-esc="warehouse.name"></t>
                   </a>
@@ -32,7 +35,8 @@
               </t>
             </ul>
           </div>
-          <button class="btn btn-primary" t-on-click="refreshDashboard"><i class="fa fa-refresh me-1"></i> Refresh</button>
+          <button class="btn btn-primary" t-on-click="refreshDashboard"><i
+              class="fa fa-refresh me-1"></i> Refresh</button>
         </div>
       </div>
       <!-- Loading State -->
@@ -68,7 +72,8 @@
                 <div class="col-md-6">
                   <p class="mb-1">
                     <strong>Responsible:</strong>
-                    <t t-esc="state.selectedWarehouse.responsible_user_id ? state.selectedWarehouse.responsible_user_id[1] : 'Not assigned'"></t>
+                    <t
+                      t-esc="state.selectedWarehouse.responsible_user_id ? state.selectedWarehouse.responsible_user_id[1] : 'Not assigned'"></t>
                   </p>
                   <p class="mb-1">
                     <strong>Description:</strong>
@@ -82,13 +87,14 @@
         <!-- KPI Cards Section -->
         <div class="o_dashboard_section mb-4">
           <div class="row g-3">
-            <div class="col-lg-4 col-md-12 col-12">
+            <div class="col-xl-3 col-lg-6 col-md-6 col-12">
               <div class="o_kpi_card card h-100 cursor-pointer" t-on-click="viewWarehouseDocuments">
                 <div class="card-body d-flex align-items-center justify-content-between w-100">
                   <div class="o_kpi_content flex-grow-1">
                     <div class="o_kpi_number h4 mb-1" t-esc="state.kpis.total_documents || 0"></div>
                     <div class="o_kpi_title text-muted small">Total Documents</div>
-                    <div class="o_kpi_subtitle text-muted small"><t t-esc="state.kpis.available_documents || 0"></t> available</div>
+                    <div class="o_kpi_subtitle text-muted small"><t
+                        t-esc="state.kpis.available_documents || 0"></t> available</div>
                   </div>
                   <div class="o_kpi_icon me-3">
                     <i class="fa fa-file-text-o text-primary fa-2x"></i>
@@ -96,13 +102,27 @@
                 </div>
               </div>
             </div>
-            <div class="col-lg-4 col-md-12 col-12">
+            <div class="col-xl-3 col-lg-6 col-md-6 col-12">
+              <div class="o_kpi_card card h-100 cursor-pointer" t-on-click="viewBorrowedDocuments">
+                <div class="card-body d-flex align-items-center justify-content-between w-100">
+                  <div class="o_kpi_content flex-grow-1">
+                    <div class="o_kpi_number h4 mb-1" t-esc="state.kpis.borrowed_documents || 0"></div>
+                    <div class="o_kpi_title text-muted small">Borrowed Documents</div>
+                  </div>
+                  <div class="o_kpi_icon me-3">
+                    <i class="fa fa-file-text-o text-primary fa-2x"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-xl-3 col-lg-6 col-md-6 col-12">
               <div class="o_kpi_card card h-100 cursor-pointer" t-on-click="viewIncomingTransfers">
                 <div class="card-body d-flex align-items-center justify-content-between w-100">
                   <div class="o_kpi_content flex-grow-1">
                     <div class="o_kpi_number h4 mb-1" t-esc="state.kpis.incoming_transfers || 0"></div>
                     <div class="o_kpi_title text-muted small">Incoming Transfers</div>
-                    <div class="o_kpi_subtitle text-muted small"><t t-esc="state.kpis.outgoing_transfers || 0"></t> outgoing</div>
+                    <div class="o_kpi_subtitle text-muted small"><t
+                        t-esc="state.kpis.outgoing_transfers || 0"></t> outgoing</div>
                   </div>
                   <div class="o_kpi_icon me-3">
                     <i class="fa fa-arrow-down text-success fa-2x"></i>
@@ -110,7 +130,7 @@
                 </div>
               </div>
             </div>
-            <div class="col-lg-4 col-md-12 col-12">
+            <div class="col-xl-3 col-lg-6 col-md-6 col-12">
               <div class="o_kpi_card card h-100">
                 <div class="card-body d-flex align-items-center justify-content-between w-100">
                   <div class="o_kpi_content flex-grow-1">
@@ -135,7 +155,8 @@
                   <h5 class="card-title mb-0">Storage Utilization</h5>
                 </div>
                 <div class="card-body" style="height: 250px;">
-                  <canvas style="max-height: 200px; max-width: 100%;" t-att-id="'storageUtilizationChart'"></canvas>
+                  <canvas style="max-height: 200px; max-width: 100%;"
+                    t-att-id="'storageUtilizationChart'"></canvas>
                 </div>
               </div>
             </div>
@@ -145,8 +166,10 @@
                 <div class="card-header">
                   <h5 class="card-title mb-0">Borrowing Activity (Last 6 Months)</h5>
                 </div>
-                <div class="card-body d-flex justify-content-center align-items-center" style="height: 250px;">
-                  <canvas style="max-height: 200px; max-width: 100%;" t-att-id="'transferActivityChart'"></canvas>
+                <div class="card-body d-flex justify-content-center align-items-center"
+                  style="height: 250px;">
+                  <canvas style="max-height: 200px; max-width: 100%;"
+                    t-att-id="'transferActivityChart'"></canvas>
                 </div>
               </div>
             </div>
@@ -156,10 +179,15 @@
         <div class="o_dashboard_section mb-4">
           <div class="row g-3">
             <div class="col-6">
-              <button class="btn btn-primary btn-lg w-100 d-flex align-items-center justify-content-center" t-on-click="viewWarehouseDocuments"><i class="fa fa-search me-2"></i> Browse Documents</button>
+              <button
+                class="btn btn-primary btn-lg w-100 d-flex align-items-center justify-content-center"
+                t-on-click="viewWarehouseDocuments"><i class="fa fa-search me-2"></i> Browse
+                Documents</button>
             </div>
             <div class="col-6">
-              <button class="btn btn-info btn-lg w-100 d-flex align-items-center justify-content-center" t-on-click="createInternalTransfer"><i class="fa fa-exchange me-2"></i> New Transfer</button>
+              <button
+                class="btn btn-info btn-lg w-100 d-flex align-items-center justify-content-center"
+                t-on-click="createInternalTransfer"><i class="fa fa-exchange me-2"></i> New Transfer</button>
             </div>
           </div>
         </div>
@@ -173,7 +201,8 @@
                   <h5 class="card-title mb-0"><i class="fa fa-clock-o me-2"></i>Recent Transfers</h5>
                 </div>
                 <div class="card-body p-0" style="max-height: 400px; overflow-y: auto;">
-                  <t t-if="!state.activities.recent_transfers || state.activities.recent_transfers.length === 0">
+                  <t
+                    t-if="!state.activities.recent_transfers || state.activities.recent_transfers.length === 0">
                     <div class="text-center py-4">
                       <i class="fa fa-truck fa-2x text-muted mb-2"></i>
                       <p class="text-muted mb-0">No recent transfers</p>
@@ -181,19 +210,24 @@
                   </t>
                   <t t-else="">
                     <div class="list-group list-group-flush">
-                      <t t-as="transfer" t-foreach="state.activities.recent_transfers" t-key="transfer.id">
-                        <div class="list-group-item list-group-item-action cursor-pointer" t-on-click="() => this.viewTransfer(transfer.id)">
+                      <t t-as="transfer" t-foreach="state.activities.recent_transfers"
+                        t-key="transfer.id">
+                        <div class="list-group-item list-group-item-action cursor-pointer"
+                          t-on-click="() => this.viewTransfer(transfer.id)">
                           <div class="d-flex align-items-start">
                             <div class="me-3 mt-1">
                               <i class="fa fa-exchange text-info"></i>
                             </div>
                             <div class="flex-grow-1">
                               <h6 class="mb-1" t-esc="transfer.name"></h6>
-                              <p class="mb-1 small text-muted">From: <strong t-esc="transfer.from_warehouse"></strong> → To: <strong t-esc="transfer.to_warehouse"></strong></p>
+                              <p class="mb-1 small text-muted">From: <strong
+                                  t-esc="transfer.from_warehouse"></strong> → To: <strong
+                                  t-esc="transfer.to_warehouse"></strong></p>
                               <small class="text-muted" t-esc="formatDate(transfer.transfer_date)"></small>
                             </div>
                             <div>
-                              <span t-attf-class="badge bg-{{getStatusColor(transfer.state)}}" t-esc="transfer.state"></span>
+                              <span t-attf-class="badge bg-{{getStatusColor(transfer.state)}}"
+                                t-esc="transfer.state"></span>
                             </div>
                           </div>
                         </div>
@@ -207,10 +241,12 @@
             <div class="col-lg-4 col-12">
               <div class="card h-100">
                 <div class="card-header">
-                  <h5 class="card-title mb-0"><i class="fa fa-hand-o-right me-2"></i>Recent Borrowings</h5>
+                  <h5 class="card-title mb-0"><i class="fa fa-hand-o-right me-2"></i>Recent
+                    Borrowings</h5>
                 </div>
                 <div class="card-body p-0" style="max-height: 400px; overflow-y: auto;">
-                  <t t-if="!state.activities.recent_borrowings || state.activities.recent_borrowings.length === 0">
+                  <t
+                    t-if="!state.activities.recent_borrowings || state.activities.recent_borrowings.length === 0">
                     <div class="text-center py-4">
                       <i class="fa fa-inbox fa-2x text-muted mb-2"></i>
                       <p class="text-muted mb-0">No recent borrowings</p>
@@ -218,20 +254,26 @@
                   </t>
                   <t t-else="">
                     <div class="list-group list-group-flush">
-                      <t t-as="borrowing" t-foreach="state.activities.recent_borrowings" t-key="borrowing.id">
-                        <div t-attf-class="list-group-item list-group-item-action cursor-pointer" t-on-click="() => this.viewBorrowing(borrowing.id)">
+                      <t t-as="borrowing" t-foreach="state.activities.recent_borrowings"
+                        t-key="borrowing.id">
+                        <div t-attf-class="list-group-item list-group-item-action cursor-pointer"
+                          t-on-click="() => this.viewBorrowing(borrowing.id)">
                           <div class="d-flex align-items-start">
                             <div class="me-3 mt-1">
-                              <i class="fa fa-exclamation-triangle text-danger" t-if="borrowing.is_overdue"></i>
+                              <i class="fa fa-exclamation-triangle text-danger"
+                                t-if="borrowing.is_overdue"></i>
                               <i class="fa fa-file-o text-warning" t-else=""></i>
                             </div>
                             <div class="flex-grow-1">
                               <h6 class="mb-1" t-esc="borrowing.document"></h6>
-                              <p class="mb-1 small text-muted">Borrower: <strong t-esc="borrowing.borrower"></strong></p>
-                              <small class="text-muted">Due: <t t-esc="formatDate(borrowing.return_date)"></t></small>
+                              <p class="mb-1 small text-muted">Borrower: <strong
+                                  t-esc="borrowing.borrower"></strong></p>
+                              <small class="text-muted">Due: <t
+                                  t-esc="formatDate(borrowing.return_date)"></t></small>
                             </div>
                             <div>
-                              <span t-attf-class="badge bg-{{getStatusColor(borrowing.state)}}" t-esc="borrowing.state"></span>
+                              <span t-attf-class="badge bg-{{getStatusColor(borrowing.state)}}"
+                                t-esc="borrowing.state"></span>
                             </div>
                           </div>
                         </div>
@@ -248,7 +290,8 @@
                   <h5 class="card-title mb-0"><i class="fa fa-history me-2"></i>Recent Documents</h5>
                 </div>
                 <div class="card-body p-0" style="max-height: 400px; overflow-y: auto;">
-                  <t t-if="!state.activities.recent_documents || state.activities.recent_documents.length === 0">
+                  <t
+                    t-if="!state.activities.recent_documents || state.activities.recent_documents.length === 0">
                     <div class="text-center py-4">
                       <i class="fa fa-list fa-2x text-muted mb-2"></i>
                       <p class="text-muted mb-0">No recent documents</p>
@@ -256,7 +299,8 @@
                   </t>
                   <t t-else="">
                     <div class="list-group list-group-flush">
-                      <t t-as="document" t-foreach="state.activities.recent_documents" t-key="document.id">
+                      <t t-as="document" t-foreach="state.activities.recent_documents"
+                        t-key="document.id">
                         <div class="list-group-item">
                           <div class="d-flex align-items-start">
                             <div class="me-3 mt-1">
@@ -264,11 +308,13 @@
                             </div>
                             <div class="flex-grow-1">
                               <h6 class="mb-1" t-esc="document.name"></h6>
-                              <p class="mb-1 small text-muted">Customer: <strong t-esc="document.customer"></strong></p>
+                              <p class="mb-1 small text-muted">Customer: <strong
+                                  t-esc="document.customer"></strong></p>
                               <small class="text-muted" t-esc="formatDate(document.created_date)"></small>
                             </div>
                             <div>
-                              <span t-attf-class="badge bg-{{getStatusColor(document.state)}}" t-esc="document.state"></span>
+                              <span t-attf-class="badge bg-{{getStatusColor(document.state)}}"
+                                t-esc="document.state"></span>
                             </div>
                           </div>
                         </div>
